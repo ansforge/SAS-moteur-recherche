@@ -1,14 +1,16 @@
 <template>
   <VeeForm
     v-if="isLoaded"
-    :validation-schema="schema"
+    :validationSchema="schema"
     as="form"
     enctype="multipart/form-data"
     @invalid-submit="onInvalidSubmit"
     @submit="uploadForm"
   >
     <div class="sas-faq">
-      <h1 class="faq-title">Formulaire de contact</h1>
+      <h1 class="faq-title">
+        Formulaire de contact
+      </h1>
 
       <Notification
         v-if="displayNotification"
@@ -17,12 +19,15 @@
       />
 
       <div class="form-item">
-        <label class="form-item-label" for="role">Vous êtes<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="role"
+        >Vous êtes<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            name="role"
             id="role"
             v-slot="{ meta, field }"
+            name="role"
             :value="defaultValue.role"
             label="rôle"
           >
@@ -34,10 +39,12 @@
               aria-describedby="role-error"
               required
             >
-              <option value="">Sélectionner votre rôle utilisateur</option>
+              <option value="">
+                Sélectionner votre rôle utilisateur
+              </option>
               <option
                 v-for="(role) in roles"
-                v-bind:key="role.label"
+                :key="role.label"
                 :value="role.label"
               >
                 {{ role.label }}
@@ -46,18 +53,26 @@
           </Field>
 
           <ErrorMessage name="role">
-            <p id="role-error" class="txt-red">{{ errorsNotification.role }}</p>
+            <p
+              id="role-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.role }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="topic">Votre demande<sup class="txt-red">*</sup><br> concerne</label>
+        <label
+          class="form-item-label"
+          for="topic"
+        >Votre demande<sup class="txt-red">*</sup><br> concerne</label>
         <div class="form-item-group">
           <Field
-            name="topic"
             id="topic"
             v-slot="{ meta, field }"
+            name="topic"
             label="thème"
           >
             <select
@@ -67,10 +82,12 @@
               aria-describedby="topic-error"
               required
             >
-              <option value="">Choisissez un thème</option>
+              <option value="">
+                Choisissez un thème
+              </option>
               <option
                 v-for="(theme) in themes"
-                v-bind:key="theme.thematic_key"
+                :key="theme.thematic_key"
                 :value="theme.thematic_key"
               >
                 {{ theme.thematic }}
@@ -79,19 +96,27 @@
           </Field>
 
           <ErrorMessage name="topic">
-            <p id="topic-error" class="txt-red">{{ errorsNotification.topic }}</p>
+            <p
+              id="topic-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.topic }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="lastname">Nom<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="lastName"
+        >Nom<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            type="text"
             id="lastName"
-            name="lastname"
             v-slot="{ meta, field }"
+            type="text"
+            name="lastname"
             :value="defaultValue.lastname"
             label="nom"
           >
@@ -111,19 +136,27 @@
           </Field>
 
           <ErrorMessage name="lastname">
-            <p id="lastname-error" class="txt-red">{{ errorsNotification.lastname }}</p>
+            <p
+              id="lastname-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.lastname }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="firstname">Prénom<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="firstname"
+        >Prénom<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            type="text"
             id="firstname"
-            name="firstname"
             v-slot="{ meta, field }"
+            type="text"
+            name="firstname"
             :value="defaultValue.firstname"
             label="prénom"
           >
@@ -143,19 +176,27 @@
           </Field>
 
           <ErrorMessage name="firstname">
-            <p id="firstname-error" class="txt-red">{{ errorsNotification.firstname }}</p>
+            <p
+              id="firstname-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.firstname }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="phone_number">Téléphone<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="phone_number"
+        >Téléphone<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            type="tel"
             id="phone_number"
-            name="phone_number"
             v-slot="{ meta, field }"
+            type="tel"
+            name="phone_number"
             label="numéro de téléphone"
           >
             <input
@@ -173,20 +214,28 @@
           </Field>
 
           <ErrorMessage name="phone_number">
-            <p id="phone-number-error" class="txt-red">{{ errorsNotification.phone_number }}</p>
+            <p
+              id="phone-number-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.phone_number }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="email_address">Adresse E-Mail<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="email_address"
+        >Adresse E-Mail<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            type="email"
             id="email_address"
+            v-slot="{ meta, field }"
+            type="email"
             name="email_address"
             placeholder="johndoe@mail.fr"
-            v-slot="{ meta, field }"
             :value="defaultValue.email_address"
             lable="email"
           >
@@ -206,18 +255,26 @@
           </Field>
 
           <ErrorMessage name="email_address">
-            <p id="email-address-error" class="txt-red">{{ errorsNotification.email_address }}</p>
+            <p
+              id="email-address-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.email_address }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
-        <label class="form-item-label" for="territory">Territoire<sup class="txt-red">*</sup></label>
+        <label
+          class="form-item-label"
+          for="territory"
+        >Territoire<sup class="txt-red">*</sup></label>
         <div class="form-item-group">
           <Field
-            name="territory"
             id="territory"
             v-slot="{ meta, field }"
+            name="territory"
             label="territoire"
           >
             <select
@@ -227,10 +284,12 @@
               aria-describedby="territory-error"
               required
             >
-              <option value="">Choisissez un territoire ...</option>
+              <option value="">
+                Choisissez un territoire ...
+              </option>
               <option
                 v-for="(territory) in territories"
-                v-bind:key="`territory${territory.id}`"
+                :key="`territory${territory.id}`"
                 :value="territory.name"
               >
                 {{ territory.name }}
@@ -239,19 +298,27 @@
           </Field>
 
           <ErrorMessage name="territory">
-            <p id="territory-error" class="txt-red">{{ errorsNotification.territory }}</p>
+            <p
+              id="territory-error"
+              class="txt-red"
+            >
+              {{ errorsNotification.territory }}
+            </p>
           </ErrorMessage>
         </div>
       </div>
 
       <div class="form-item">
         <div class="faq-textarea">
-          <label class="form-item-label" for="message">Message<sup class="txt-red">*</sup></label>
+          <label
+            class="form-item-label"
+            for="message"
+          >Message<sup class="txt-red">*</sup></label>
           <div class="form-item-group">
             <Field
               id="message"
-              name="message"
               v-slot="{ meta, field }"
+              name="message"
               label="message"
             >
               <textarea
@@ -266,7 +333,12 @@
             </Field>
 
             <ErrorMessage name="message">
-              <p id="message-error" class="txt-red">{{ errorsNotification.message }}</p>
+              <p
+                id="message-error"
+                class="txt-red"
+              >
+                {{ errorsNotification.message }}
+              </p>
             </ErrorMessage>
           </div>
         </div>
@@ -274,7 +346,10 @@
 
       <div class="form-item add-files">
         <div class="add-files-content">
-          <label class="form-item-label" tabindex="-1">Pièce(s) jointe(s) <br />
+          <label
+            class="form-item-label"
+            tabindex="-1"
+          >Pièce(s) jointe(s) <br>
             <span class="sas-optionnel">optionnel</span>
           </label>
 
@@ -286,45 +361,68 @@
             accept=".pdf, .jpeg, .png, .xls, .xlsx, .ppt, .pptx"
             :name="FIELD_FILE_NAME"
             :disabled="filesCount >= FILES_LIMIT"
-            @change="addFile($event.target.name, $event.target.files)"
-          />
+            @change="manageFiles($event.target.name, $event.target.files)"
+          >
+          <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
           <label
             for="ajout"
             class="add-file"
             :class="{ disabled: filesCount >= FILES_LIMIT }"
             :tabindex="filesCount >= FILES_LIMIT ? -1 : 0"
+            role="button"
             @keydown.enter="inputFile.click()"
           >
             ajouter un fichier
           </label>
         </div>
 
-        <div v-if="fileError" class="add-files-empty">
-          <p class="txt-red" role="alert">
+        <div
+          v-if="fileError"
+          class="add-files-empty"
+        >
+          <p
+            class="txt-red"
+            role="alert"
+          >
             Le fichier n'a pas pu être téléchargé.
             Veuillez vérifier le format et la taille du fichier.
           </p>
         </div>
 
-        <div v-if="!filesCount" class="add-files-empty">
+        <div
+          v-if="!filesCount"
+          class="add-files-empty"
+        >
           <p>
             Vous avez la possibilité d’ajouter des pièces jointes à votre
             demande ci-dessus :
           </p>
 
           <ul class="add-file-list resetul">
-            <li class="add-file-item">Le nombre maximal de pièces jointes est de 3</li>
-            <li class="add-file-item">Les formats autorisés sont : pdf , jpeg, png, xls, xlsx, ppt, pptx</li>
-            <li class="add-file-item">La taille maximale d'une pièce jointe est de 1mo</li>
+            <li class="add-file-item">
+              Le nombre maximal de pièces jointes est de 3
+            </li>
+            <li class="add-file-item">
+              Les formats autorisés sont : pdf , jpeg, png, xls, xlsx, ppt, pptx
+            </li>
+            <li class="add-file-item">
+              La taille maximale d'une pièce jointe est de 1mo
+            </li>
           </ul>
         </div>
 
-        <div v-else class="add-files-added">
+        <div
+          v-else
+          class="add-files-added"
+        >
           <ul class="resetul">
-            <li v-for="(file, index) in formData.getAll(FIELD_FILE_NAME)" :key="`${file.name}${index}`">
+            <li
+              v-for="(file, index) in formData.getAll(FIELD_FILE_NAME)"
+              :key="`${file.name}${index}`"
+            >
               <div class="added-files-list">
                 <span>{{ file.name }}</span>
-                <hr class="sas-hr" />
+                <hr class="sas-hr">
                 <button
                   class="sas-link-delete"
                   type="button"
@@ -340,8 +438,19 @@
       </div>
 
       <div class="faq-btn">
-        <button type="button" class="btn-highlight-outline" @click="backButton">Retour</button>
-        <button type="submit" class="btn-highlight">envoyer</button>
+        <button
+          type="button"
+          class="btn-highlight-outline"
+          @click="backButton"
+        >
+          Retour
+        </button>
+        <button
+          type="submit"
+          class="btn-highlight"
+        >
+          envoyer
+        </button>
       </div>
     </div>
   </VeeForm>
@@ -356,14 +465,17 @@ import {
   ErrorMessage,
 } from 'vee-validate';
 import * as yup from 'yup';
-import isEmpty from 'lodash.isempty';
+import _isEmpty from 'lodash.isempty';
 
 import Notification from '@/components/sharedComponents/Notification.component.vue';
 
 import {
   useFaq,
   useUser,
+  useEulerian,
 } from '@/composables';
+
+import { eaPrepare2Push, eaPush } from '@/helpers';
 
 export default {
   components: {
@@ -411,10 +523,10 @@ export default {
       role: '',
     });
 
-    const notificationStatus = computed(() => ((!isEmpty(errorsNotification.value) || isPostError.value) ? 'error' : 'success'));
+    const notificationStatus = computed(() => ((!_isEmpty(errorsNotification.value) || isPostError.value) ? 'error' : 'success'));
     const notificationMsg = computed(() => {
       if (
-        isEmpty(errorsNotification.value)
+        _isEmpty(errorsNotification.value)
         && isPostSuccess.value
         && !isPostError.value
       ) {
@@ -425,7 +537,7 @@ export default {
         return 'Une erreur s\'est produite lors de la tentative d\'envoi de votre message.';
       }
 
-      if (!isEmpty(errorsNotification.value)) {
+      if (!_isEmpty(errorsNotification.value)) {
         return 'Veuillez renseigner les champs obligatoires';
       }
 
@@ -434,7 +546,7 @@ export default {
 
     onMounted(async () => {
       await getCurrentUser();
-      let role = currentUser.value.getRoles();
+      let role = currentUser.value.roles;
       if (!role) role = 'anonymous';
       if (isPscUser()) role = [{ role: 'sas_effecteur' }];
       const themesModel = await getThemes(role, 'faq-contact-form');
@@ -469,13 +581,43 @@ export default {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    const allowedFileFormats = ['pdf', 'jpeg', 'png', 'xls', 'xlsx', 'ppt', 'pptx'];
+    const allowedFileTypes = [
+      'application/pdf',
+      'image/jpeg',
+      'image/png',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    ];
+
+    /**
+     * verifies given file extension and the file type
+     * @param {File} file
+     */
+    function isFileFormatValid(file) {
+      const fileName = file?.name?.split('.').slice(0, -1).join('.');
+      const namExtension = file?.name?.split('.').pop() ?? '';
+
+      return (
+        allowedFileFormats.includes(namExtension)
+        && allowedFileTypes.includes(file?.type ?? '')
+        && fileName.length < 101
+      );
+    }
+
     /**
      * @description add a new file in the FormData
-     * @param fieldName {string} is the input file name
-     * @param file {file} is the file we'll add
+     * @param {String} fieldName is the input file name
+     * @param {File[]} files is the file we'll add
      */
-    function addFile(fieldName, file) {
-      if (!file.length || file.length >= FILES_LIMIT) {
+    function manageFiles(fieldName, files) {
+      if (
+        !files.length
+        || files.length >= FILES_LIMIT
+        || !isFileFormatValid(files[0])
+      ) {
         fileError.value = true;
         return;
       }
@@ -483,10 +625,9 @@ export default {
       fileError.value = false;
       // append the files to FormData
       Array
-        .from(Array(file.length).keys())
-        // eslint-disable-next-line array-callback-return
+        .from(Array(files.length).keys())
         .map((x) => {
-          const currentFile = file[x];
+          const currentFile = files[x];
           // check if the file doesn't exceed the limit
           if (currentFile.size <= 1000000) {
             formData.value.append(fieldName, currentFile, currentFile.name);
@@ -497,6 +638,27 @@ export default {
 
       // update files count
       filesCount.value = formData.value.getAll(FIELD_FILE_NAME).length;
+    }
+
+    const { getEulerianCookieValue } = useEulerian();
+
+    /**
+     * @description we need to triger a page tracking with the datalayer and funnel values
+     * after the form is submitted
+     */
+    function trackData() {
+      const eulerianCnilCookie = getEulerianCookieValue();
+      if (!eulerianCnilCookie) return;
+
+      const drupalDataLayer = window?.drupalSettings?.eulerian?.datalayer || {};
+      const eaDataLayer = { ...drupalDataLayer };
+      eaDataLayer.path = 'contact_validation';
+      eaDataLayer['funnel_step_name'] = 'validation';
+      eaDataLayer['funnel_step_number'] = 2;
+      eaDataLayer['funnel_step_max'] = 2;
+
+      const dataToPush = eaPrepare2Push()(eaDataLayer);
+      eaPush()(dataToPush);
     }
 
     /**
@@ -524,7 +686,10 @@ export default {
         displayNotification.value = true;
       } catch (error) {
         console.error(error);
+        isPostError.value = true;
       }
+
+      trackData();
     }
 
     /**
@@ -532,10 +697,8 @@ export default {
      * @returns {FormData}
      */
     function getPayloadMapped(schemaForm) {
-      // eslint-disable-next-line camelcase
       const formDataFinal = new FormData();
 
-      // eslint-disable-next-line guard-for-in,no-restricted-syntax
       for (const key in schemaForm) {
         formDataFinal.append(key, schemaForm[key]);
 
@@ -575,7 +738,6 @@ export default {
       const oldFormData = formData.value.getAll(FIELD_FILE_NAME);
       Array
         .from(Array(oldFormData.length).keys())
-        // eslint-disable-next-line array-callback-return
         .map((x) => {
           if (index !== x) {
             newFormData.append(FIELD_FILE_NAME, oldFormData[x], oldFormData[x].name);
@@ -607,7 +769,7 @@ export default {
       errorsNotification,
       filesCount,
       formData,
-      addFile,
+      manageFiles,
       removeFile,
       FILES_LIMIT,
       FIELD_FILE_NAME,

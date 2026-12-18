@@ -15,21 +15,21 @@
 vue-js:
   js:
     js/script.js: { }
-    vue-core/dist/js/chunk-vendors.js: { }
-    vue-core/dist/js/chunk-common.js: { }
     js/ResizeSensor.js: { }
   dependencies:
     - core/jquery
+    - eulerian/events
+    - eulerian/tools
 
 header-searchbar:
   js:
-    vue-core/dist/js/header-searchbar.js: { }
+    vue-core/dist/js/header-searchbar.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 search-page:
   js:
-    vue-core/dist/js/search-page.js: { }
+    vue-core/dist/js/search-page.js: { attributes: { type: 'module' } }
   css:
     component:
       vue-core/dist/css/search-page.css: { }
@@ -39,13 +39,13 @@ search-page:
 
 home-page:
   js:
-    vue-core/dist/js/home-page.js: { }
+    vue-core/dist/js/home-page.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 time-slot-schedule:
   js:
-    vue-core/dist/js/time-slot-schedule.js: { }
+    vue-core/dist/js/time-slot-schedule.js: { attributes: { type: 'module' } }
   css:
     component:
       vue-core/dist/css/time-slot-schedule.css: { }
@@ -54,7 +54,7 @@ time-slot-schedule:
 
 directory-snp-calendar:
   js:
-    vue-core/dist/js/directory-snp-calendar.js: { }
+    vue-core/dist/js/directory-snp-calendar.js: { attributes: { type: 'module' } }
   css:
     component:
       vue-core/dist/css/directory-snp-calendar.css: { }
@@ -63,36 +63,36 @@ directory-snp-calendar:
 
 aggreg-ps-calendar:
   js:
-    vue-core/dist/js/aggreg-ps-calendar.js: { }
+    vue-core/dist/js/aggreg-ps-calendar.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 faq-page:
   js:
-    vue-core/dist/js/faq-page.js: { }
+    vue-core/dist/js/faq-page.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 reorientation-page:
   js:
-    vue-core/dist/js/faq-page-contact.js: { }
+    vue-core/dist/js/faq-page-contact.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 formation-home-page:
   js:
-    vue-core/dist/js/formation-home-page.js: { }
+    vue-core/dist/js/formation-home-page.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 formation-page:
   js:
-    vue-core/dist/js/formation-page.js: { }
+    vue-core/dist/js/formation-page.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js
 
 user-dashboard-page:
   js:
-    vue-core/dist/js/user-dashboard-page.js: { }
+    vue-core/dist/js/user-dashboard-page.js: { attributes: { type: 'module' } }
   dependencies:
     - sas_vuejs/vue-js

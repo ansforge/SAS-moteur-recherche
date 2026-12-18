@@ -20,6 +20,21 @@ use Drupal\sas_geolocation\Service\SasTimezoneHelper;
 class SnpUnavailabilityHelper implements SnpUnavailabilityHelperInterface {
 
   /**
+   * @var \Drupal\Core\Database\Connection
+   */
+  protected Connection $database;
+
+  /**
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected EntityTypeManagerInterface $entityTypeManager;
+
+  /**
+   * @var \Drupal\sas_geolocation\Service\SasTimezoneHelper
+   */
+  protected SasTimezoneHelper $sasTimezoneHelper;
+
+  /**
    * SnpUnavailabilityHelper constructor.
    *
    * @param \Drupal\Core\Database\Connection $database
@@ -28,7 +43,7 @@ class SnpUnavailabilityHelper implements SnpUnavailabilityHelperInterface {
   public function __construct(
     Connection $database,
     EntityTypeManagerInterface $entity_type_manager,
-    SasTimezoneHelper $sas_timezone_helper
+    SasTimezoneHelper $sas_timezone_helper,
   ) {
     $this->database = $database;
     $this->entityTypeManager = $entity_type_manager;
@@ -154,21 +169,23 @@ class SnpUnavailabilityHelper implements SnpUnavailabilityHelperInterface {
       }
       $timezone = $this->sasTimezoneHelper->getPlaceTimezone($full_nodes[$vacation->field_sas_time_slot_ref_target_id]);
       $timezone = new \DateTimeZone($timezone === 'Europe/Paris' ? 'CET' : $timezone);
-      $start_vac = new DrupalDateTime(
-        time: $vacation->start_vac,
-        timezone: $timezone
-      );
-      $end_vac = new DrupalDateTime(
-        time: $vacation->end_vac,
-        timezone: $timezone
-      );
-      foreach ($nodes[$vacation->field_sas_time_slot_ref_target_id]['slots'] as $key => $slot) {
-        $slotDate = \DateTime::createFromFormat(
-          format: DATE_ATOM,
-          datetime: $slot['real_date']
+      if (!empty($vacation->start_vac) && !empty($vacation->end_vac)) {
+        $start_vac = new DrupalDateTime(
+          time: $vacation->start_vac,
+          timezone: $timezone
         );
-        if ($slotDate >= $start_vac->getPhpDateTime() && $slotDate < $end_vac->getPhpDateTime()) {
-          unset($nodes[$vacation->field_sas_time_slot_ref_target_id]['slots'][$key]);
+        $end_vac = new DrupalDateTime(
+          time: $vacation->end_vac,
+          timezone: $timezone
+        );
+        foreach ($nodes[$vacation->field_sas_time_slot_ref_target_id]['slots'] as $key => $slot) {
+          $slotDate = \DateTime::createFromFormat(
+            format: DATE_ATOM,
+            datetime: $slot['real_date']
+          );
+          if ($slotDate >= $start_vac->getPhpDateTime() && $slotDate < $end_vac->getPhpDateTime()) {
+            unset($nodes[$vacation->field_sas_time_slot_ref_target_id]['slots'][$key]);
+          }
         }
       }
       // Force array reindexation to always get key like 0,1,2,3, ... and not 2,3,5,7,....

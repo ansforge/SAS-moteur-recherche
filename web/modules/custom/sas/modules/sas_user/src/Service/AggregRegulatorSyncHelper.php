@@ -44,7 +44,7 @@ class AggregRegulatorSyncHelper implements AggregRegulatorSyncInterface {
     QueueFactory $queue,
     LoggerChannelFactoryInterface $logger,
     ClientEndpointPluginManager $sas_api_client,
-    SasKeycloakUserInfo $keycloak_user_info
+    SasKeycloakUserInfo $keycloak_user_info,
   ) {
     $this->queue = $queue;
     $this->logger = $logger;
@@ -76,7 +76,7 @@ class AggregRegulatorSyncHelper implements AggregRegulatorSyncInterface {
     }
 
     return [
-      'uuid' => $uuid,
+      'keycloakUuid' => $uuid,
       'lastName' => $lastname ?? '',
       'firstName' => $firstname ?? '',
       'email' => $email ?? '',

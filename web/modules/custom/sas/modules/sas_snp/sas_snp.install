@@ -57,6 +57,24 @@ function sas_snp_schema() {
     ],
   ];
 
+  $schema['sas_pdm_interfaced'] = [
+    'description' => 'sas pdm interfaced',
+    'fields' => [
+      'id_nat' => [
+        'description' => 'RPPS ADELI identifier.',
+        'type' => 'int',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'id_pdm' => [
+        'description' => 'PDM publisher identifier.',
+        'type' => 'int',
+        'not null' => TRUE,
+      ],
+    ],
+    'primary key' => ['id_nat', 'id_pdm'],
+  ];
+
   return $schema;
 }
 
@@ -83,5 +101,62 @@ function sas_snp_update_9002() {
 
   if ($schema !== NULL && !$schema->tableExists($table)) {
     $schema->createTable($table, $schema_sas_snp[$table]);
+  }
+}
+
+/**
+ * Uninstall field is_interfaced in sas_snp_availability table.
+ */
+function sas_snp_update_10001() {
+  $schema = \Drupal::database()->schema();
+  $table = 'sas_snp_availability';
+  if ($schema !== NULL && $schema->tableExists($table)) {
+    $schema->dropField($table, 'is_interfaced');
+  }
+
+  return t('Entity sas_snp_availability: field is_interfaced was uninstalled');
+}
+
+/**
+ * Create new database custom sas_pdm_interfaced.
+ */
+function sas_snp_update_10002() {
+  $schema_sas_snp = sas_snp_schema();
+  $schema = Database::getConnection()->schema();
+  $table = 'sas_pdm_interfaced';
+
+  if ($schema !== NULL && !$schema->tableExists($table)) {
+    $schema->createTable($table, $schema_sas_snp[$table]);
+  }
+}
+
+/**
+ * Update databse custom sas_pdm_interfaced.
+ */
+function sas_snp_update_10003() {
+  $schema = Database::getConnection()->schema();
+  $table = 'sas_pdm_interfaced';
+
+  if ($schema !== NULL && $schema->tableExists($table)) {
+    $schema->dropPrimaryKey($table);
+    $schema->addPrimaryKey($table, ['id_nat']);
+  }
+}
+
+/**
+ * Update the type of id_nat in sas_pdm_interfaced to varchar.
+ */
+function sas_snp_update_10004() {
+  $schema = Database::getConnection()->schema();
+  $table = 'sas_pdm_interfaced';
+
+  if ($schema !== NULL && $schema->tableExists($table)) {
+    // Change the type of id_nat to varchar.
+    $schema->changeField($table, 'id_nat', 'id_nat', [
+      'description' => 'RPPS ADELI identifier.',
+      'type' => 'varchar',
+      'length' => 255,
+      'not null' => TRUE,
+    ]);
   }
 }

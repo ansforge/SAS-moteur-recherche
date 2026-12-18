@@ -4,6 +4,7 @@
       ref="comboboxNode"
       v-model="input"
       class="input-what"
+      data-cy="search-text-field"
       placeholder="Renseigner une spécialité, une structure ou un nom"
 
       type="text"
@@ -17,7 +18,7 @@
       @keyup.enter="confirmInput"
       @focus="displayList"
       @focusout="hideList"
-    />
+    >
     <button
       v-if="input && input.length"
       type="button"
@@ -77,14 +78,14 @@ import { useCombobox } from '@/composables';
 
 export default {
   name: 'SearchComboboxSpeciality',
+  components: {
+    Listbox,
+  },
   props: {
     source: {
       type: String,
       default: 'homepage',
     },
-  },
-  components: {
-    Listbox,
   },
   emits: ['confirmed-input'],
   setup(props, { emit }) {
@@ -96,7 +97,7 @@ export default {
     const showTextHistory = ref(false);
     const textHistoryList = ref([]);
 
-    const lrmDataStore = useLrmData();
+    const lrmStore = useLrmData();
 
     onMounted(() => {
       if (LocalStoragePlugin.get('search_text')) {
@@ -111,7 +112,7 @@ export default {
     });
 
     // wait for lrm speciality
-    watch(() => lrmDataStore.speciality, (newLrmSpeciality) => {
+    watch(() => lrmStore.speciality, (newLrmSpeciality) => {
       if (props.source === 'header') {
         combobox.input.value = newLrmSpeciality || routeHelper.getUrlParam('text');
       }

@@ -5,7 +5,6 @@ import utc from 'dayjs/plugin/utc';
 dayjs.extend(timezone);
 dayjs.extend(utc);
 
-// eslint-disable-next-line import/prefer-default-export
 export function convertToSeconds(hours, minutes) {
   return (hours * 3600) + (minutes * 60);
 }
@@ -60,8 +59,8 @@ export function formatTimeZoneToHour(timezoneLabel) {
 * @param {string} str - A string formatted like so: HH[h]mm
 */
 export function convertStringHourToNbSeconds(str) {
- const [hours, minutes] = str.split('h');
- return convertToSeconds(parseInt(hours, 10), parseInt(minutes, 10));
+  const [hours, minutes] = str.split('h');
+  return convertToSeconds(parseInt(hours, 10), parseInt(minutes, 10));
 }
 
 /**

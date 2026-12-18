@@ -49,7 +49,7 @@ class SosMedecinHelper implements SosMedecinHelperInterface {
    */
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
-    CacheBackendInterface $cache
+    CacheBackendInterface $cache,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->cache = $cache;
@@ -133,6 +133,10 @@ class SosMedecinHelper implements SosMedecinHelperInterface {
     }
 
     return $associations;
+  }
+
+  public function invalidateAssociationListCache(): void {
+    $this->cache->invalidate(self::ASSOCIATION_LIST_CACHE_ID);
   }
 
   /**

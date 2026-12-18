@@ -219,21 +219,21 @@
   border: 1px solid $grey3;
   border-radius: 4px 4px 0 0;
   margin-bottom: 34px;
+  flex-direction: column;
 
   @media screen and (max-width: $screen-sm-max) {
     margin-bottom: 26px;
   }
 
+  h2 {
+    font-size: torem(16);
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+
   &.has-parameters {
     background: $sas-grey3;
     padding: 18px 26px 38px;
-    flex-direction: column;
-
-    h2 {
-      font-size: torem(16);
-      font-weight: 700;
-      margin: 0 0 10px;
-    }
   }
 
   .loading-title {
@@ -243,31 +243,34 @@
   &.no-parameter {
     background: $sas-red8;
     padding: 40px;
-    flex-direction: row;
-    align-items: center;
-    position: relative;
 
-    h2 {
+    .db-parameters-list {
       display: flex;
       align-items: center;
-      font-size: torem(25);
-      font-weight: 400;
-      margin: 0 50px 0 0;
-      line-height: 1.2;
+      justify-content: flex-start;
 
-      &:before {
-        content: '!';
-        background-color: $sas-red2;
-        height: 28px;
-        min-width: 28px;
-        border-radius: 50%;
-        font-size: torem(20);
-        font-weight: 500;
-        color: $sas-red8;
+      .no-parameters-msg {
         display: flex;
-        justify-content: center;
         align-items: center;
-        margin: 0 25px 0 0;
+        font-size: torem(25);
+        font-weight: 400;
+        margin: 0 50px 0 0;
+        line-height: 1.2;
+
+        &:before {
+          content: '!';
+          background-color: $sas-red2;
+          height: 28px;
+          min-width: 28px;
+          border-radius: 50%;
+          font-size: torem(20);
+          font-weight: 500;
+          color: $sas-red8;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin: 0 25px 0 0;
+        }
       }
     }
 
@@ -288,7 +291,8 @@
 
   .db-parameters-list {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    justify-content: flex-end;
 
     ul {
       flex: 1;
@@ -339,6 +343,11 @@
       @media screen and (max-width: $screen-sm-max) {
         flex-direction: column;
       }
+
+      // special case: subtitle for sos doctors must be under the title
+      .db-sos-doctors-sub-title {
+        display: block;
+      }
     }
     .phone,
     h2 {
@@ -357,6 +366,10 @@
         @media screen and (max-width: $screen-sm-max) {
           display: block;
         }
+      }
+      span {
+        font-style: normal;
+        font-size: torem(14);
       }
     }
 
@@ -377,7 +390,10 @@
       padding: 41px 10px 29px;
     }
 
-    .db-aggreg-calendars,
+    .db-calendar-container {
+      flex: 1;
+    }
+
     .db-availability {
       flex: 1;
       display: flex;
@@ -537,4 +553,46 @@
       color: $grey17;
     }
   }
+}
+
+// sos doctors dashboard
+.db-sos-doctors-cluster {
+  .db-sos-doctors-header {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.db-sos-doctors-effectors-list {
+  .effector-list {
+    width: 100%;
+
+    &-element:not(:last-child) {
+      border-bottom: 1px solid $sas-grey6;
+    }
+
+    &-info {
+      padding: 25px 0;
+    }
+
+    &-remove-btn {
+      width: 30px;
+      height: 30px;
+      background: $sas-red1;
+      border: 0;
+      padding-top: 3px;
+      border-radius: 50%;
+      color: $white;
+    }
+  }
+}
+
+// regulator dashboard header
+.declarations-banner {
+  border-radius: 4px;
+  padding: 20px 15px;
+  font-size: torem(15);
 }

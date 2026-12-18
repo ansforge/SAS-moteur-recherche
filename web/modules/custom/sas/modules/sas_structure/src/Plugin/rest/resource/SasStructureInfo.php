@@ -36,7 +36,7 @@ class SasStructureInfo extends SasResourceBase {
     $plugin_definition,
     array $serializer_formats,
     LoggerInterface $logger,
-    StructureHelperInterface $structure_helper
+    StructureHelperInterface $structure_helper,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition,
       $serializer_formats, $logger);
@@ -47,7 +47,7 @@ class SasStructureInfo extends SasResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,

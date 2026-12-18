@@ -48,7 +48,7 @@ class SasSolrPractitionerQueryManager extends SasSolrQueryBase implements SasSol
     CacheBackendInterface $cache,
     LoggerChannelFactoryInterface $logger_factory,
     RequestStack $request_stack,
-    TransliterationInterface $transliteration
+    TransliterationInterface $transliteration,
   ) {
     parent::__construct(
       http_client: $http_client,

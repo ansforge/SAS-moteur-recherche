@@ -4,6 +4,7 @@ namespace Drupal\sas_structure\Element;
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element\Textfield;
+use Drupal\sas_snp\Enum\SnpConstant;
 
 /**
  * Provides an entity autocomplete form element.
@@ -78,6 +79,10 @@ class SosMedecinAutocomplete extends Textfield {
   public static function validateSosMedecinAutocomplete(array &$element, FormStateInterface $form_state) {
     $siret = NULL;
 
+    /** @var \Drupal\user\UserInterface $user */
+    $user = \Drupal::service('entity_type.manager')->getStorage('user')
+      ->load(\Drupal::currentUser()->id());
+
     if (!empty($element['#value'])) {
       $siret = static::extractAssociationSiretFromAutocompleteInput($element['#value']);
 
@@ -95,11 +100,50 @@ class SosMedecinAutocomplete extends Textfield {
             $siret
           )
         );
+      }
 
+      elseif (in_array(SnpConstant::SAS_GESTIONNAIRE_DE_COMPTES, $user->getRoles()) &&
+        !static::isAssociationTerritoriesValid($siret)) {
+        $form_state->setError(
+          $element,
+          sprintf(
+            "L'association %s que vous souhaitez créer exerce en dehors de votre territoire de compétences.
+            Merci de renseigner une localisation faisant partie de votre territoire.",
+            $siret
+          )
+        );
       }
     }
 
     $form_state->setValueForElement($element, $siret);
+  }
+
+  /**
+   * Checks if a Territories Association is valid.
+   *
+   * @param mixed $siret
+   *   The Siret code of the structure to be verified.
+   *
+   * @return bool
+   *   Returns TRUE if Territories valid.
+   */
+  protected static function isAssociationTerritoriesValid(mixed $siret): bool {
+    $node = \Drupal::service('sas_structure.sos_medecin')
+      ->getAssociationPfg($siret);
+
+    $user = \Drupal::service('entity_type.manager')->getStorage('user')
+      ->load(\Drupal::currentUser()->id());
+
+    $current_user_territoires = array_column($user->get('field_sas_territoire')
+      ->getValue(), 'target_id');
+    $territoire = \Drupal::service('term.territory')
+      ->sasGetTerritoriesFromNode(reset($node));
+
+    if (empty(array_intersect($territoire, $current_user_territoires))) {
+      return FALSE;
+    }
+
+    return TRUE;
   }
 
   /**

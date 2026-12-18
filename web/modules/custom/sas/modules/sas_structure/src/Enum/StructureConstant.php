@@ -41,6 +41,9 @@ final class StructureConstant {
    */
   const ID_TYPE_SIRET = 'siret';
 
+
+  const TAXONOMY_TERM_UO_TYPE_SNP = 'Coordination de soins non-programmés';
+
   /**
    * Get structure id types.
    *
@@ -52,6 +55,11 @@ final class StructureConstant {
       self::ID_TYPE_FINESS,
     ];
   }
+
+  /**
+   * SIRET Drupal content field name.
+   */
+  const SIRET_FIELD_NAME = 'field_identif_siret';
 
   /**
    * Get structure types.

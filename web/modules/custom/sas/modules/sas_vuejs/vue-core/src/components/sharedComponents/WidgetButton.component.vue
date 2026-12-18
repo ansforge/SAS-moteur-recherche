@@ -1,6 +1,12 @@
 <template>
-  <button :class="classes" type="button">
-    <i v-if="icon" :class="iconClasses" />
+  <button
+    :class="classes"
+    type="button"
+  >
+    <i
+      v-if="icon"
+      :class="iconClasses"
+    />
     <slot />
   </button>
 </template>

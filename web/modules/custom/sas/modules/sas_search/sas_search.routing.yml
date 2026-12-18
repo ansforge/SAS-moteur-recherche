@@ -32,6 +32,25 @@ sas_search.api.suggestions:
   requirements:
     _sas_context_access_check: 'TRUE'
     _format: 'json'
+    
+sas_search.api.nuxt.suggestions:
+  path: '/sas/api/drupal/nuxt/search/suggestions'
+  defaults:
+    _title: 'SAS Search suggestions for nuxt'
+    _controller: '\Drupal\sas_search\Controller\JsonApiSearchRequestController::getSuggestions'
+  requirements:
+    _sas_context_access_check: 'TRUE'
+    _format: 'json'
+    
+sas_search.api.next.sante_suggested_searches:
+  path: '/sas/api/drupal/nuxt/search/speciality/{regionTid}/{what}'
+  defaults:
+    _title: 'Sante.fr suggested search for SAS Nuxt'
+    _controller: '\Drupal\sante_suggested_searches\Controller\SanteSuggestedSearches::get'
+    regionTid: 0
+    what: ''
+  requirements:
+    _permission: 'access content'
 
 sas_search.api.structure-mapping:
   path: '/sas/json-api/search/structure-mapping'

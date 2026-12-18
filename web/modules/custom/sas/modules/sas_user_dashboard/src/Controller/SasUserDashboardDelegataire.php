@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Defines a route controller for dashboard user sas page.
  */
+#[\AllowDynamicProperties]
 class SasUserDashboardDelegataire extends ControllerBase {
 
   /**

@@ -5,12 +5,14 @@ namespace Drupal\sas_user\Form;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityConstraintViolationListInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\datetime\Plugin\Field\FieldType\DateTimeItemInterface;
 use Drupal\sante_user\Enum\SanteUserConstants;
 use Drupal\sas_user\Enum\SasUserConstants;
 use Drupal\user\Plugin\Validation\Constraint\UserMailUnique;
 use Drupal\user\RegisterForm;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Session\Session;
 
 /**
  * Form handler for the The sas user register form.
@@ -66,6 +68,11 @@ class SasRegisterForm extends RegisterForm {
   protected $sasUserHelper;
 
   /**
+   * @var \Symfony\Component\HttpFoundation\Session\Session
+   */
+  protected Session $session;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container) {
@@ -77,6 +84,7 @@ class SasRegisterForm extends RegisterForm {
     $instance->sasTerritories = $container->get('term.territory');
     $instance->sasConfigManager = $container->get('sas_config.service');
     $instance->sasUserHelper = $container->get('sas_user.helper');
+    $instance->session = $container->get('session');
     return $instance;
   }
 
@@ -124,11 +132,16 @@ class SasRegisterForm extends RegisterForm {
    * @SuppressWarnings(PHPMD.UnusedFormalParameter)
    */
   public function buildRegisterForm(array &$form, FormStateInterface $form_state) {
-    $keys = ['pass', 'notify', 'status', 'name'];
+    $keys = ['pass', 'status', 'notify', 'name'];
     // Do not send notification mail to new account.
     $form['account']['notify']['#default_value'] = FALSE;
     foreach ($keys as $key) {
       $form['account'][$key]['#access'] = FALSE;
+    }
+
+    $roles = $this->currentUser()->getRoles();
+    if (in_array(SasUserConstants::SAS_ADMIN_ROLE, $roles)) {
+      $form['account']['status']['#access'] = TRUE;
     }
 
     $form['account']['mail']['#description'] = $this->t(
@@ -140,7 +153,7 @@ class SasRegisterForm extends RegisterForm {
     if (isset($form['role_change'])) {
       $form['role_change']['widget']['#description'] = $this->t("Veuillez choisir le(s) rôle(s) pour l'utilisateur.");
       $form['role_change']['widget']['#required'] = TRUE;
-      $cgu_config = $this->sasConfigManager->getConfigByGroup('cgu')[0];
+      $cgu_config = $this->sasConfigManager->getConfigByGroup('cgu')[0] ?? NULL;
       $notice_register = !empty($cgu_config) && !empty($cgu_config['value']['notice_osnp_ioa']['value'])
         ? '<div id="notice-osnp-ioa" class="hidden">' . $cgu_config['value']['notice_osnp_ioa']['value'] . '</div>'
         : '';
@@ -226,7 +239,7 @@ class SasRegisterForm extends RegisterForm {
   public function submitForm(array &$form, FormStateInterface $form_state) {
 
     $this->setEffectorData($form_state);
-
+    $this->clearFieldsByRole($form_state);
     $territoires = $this->compileTerritoires($form_state);
     $form_state->setValue('field_sas_territoire', $territoires);
     parent::submitForm($form, $form_state);
@@ -244,8 +257,19 @@ class SasRegisterForm extends RegisterForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
+    $return = NULL;
     if ($this->entity->isNew()) {
-      $return = parent::save($form, $form_state);
+      parent::save($form, $form_state);
+      $flash_bag = $this->session->getFlashBag();
+      $messages = $flash_bag->get('status');
+      if (!empty($messages)) {
+        foreach ($messages as $index => $message) {
+          if (preg_match('/Nouveau compte utilisateur créé pour .+\. Aucun courriel n\'a été envoyé\./', $message)) {
+            $messages[$index] = 'Nouveau compte utilisateur. Un courriel d\'activation de compte a été envoyé.';
+          }
+        }
+        $flash_bag->set(MessengerInterface::TYPE_STATUS, $messages);
+      }
     }
     else {
       // If updating a santé user.

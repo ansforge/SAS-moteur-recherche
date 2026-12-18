@@ -84,7 +84,7 @@ class SasApiServerController extends ControllerBase {
     // All query_string & post data is forwarded to the SAS API client endpoint.
     $params = [
       'query' => $request->query->all(),
-      'body' => str_contains($request->headers->get('content-type'), 'multipart/form-data')
+      'body' => str_contains($request->headers->get('content-type', ''), 'multipart/form-data')
         ? $request->request->all()
         : json_decode($request->getContent(), TRUE),
       'tokens' => [

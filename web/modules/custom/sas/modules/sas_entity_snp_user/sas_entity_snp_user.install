@@ -195,3 +195,29 @@ function sas_entity_snp_user_update_9002() {
   }
   return t('Entity sas_snp_user_data: fields was uninstalled');
 }
+
+function sas_entity_snp_user_update_10001() {
+  $schema = \Drupal::database()->schema();
+  $database = \Drupal::database();
+
+  $duplicates = $database->select('sas_snp_user_data', 't')
+    ->fields('t', ['user_id'])
+    ->groupBy('user_id')
+    ->having('COUNT(*) > 1')
+    ->execute()
+    ->fetchAll();
+
+  if (!empty($duplicates)) {
+    $duplicate_ids = array_column($duplicates, 'user_id');
+    throw new \Exception(
+      sprintf(
+        'Impossible d\'ajouter l\'index unique. %d user_id en doublon : %s. "',
+        count($duplicate_ids),
+        implode(', ', array_slice($duplicate_ids, 0, 10))
+      )
+    );
+  }
+
+  $schema->addUniqueKey('sas_snp_user_data', 'user_id_unique', ['user_id']);
+  return 'Index unique ajouté sur user_id.';
+}

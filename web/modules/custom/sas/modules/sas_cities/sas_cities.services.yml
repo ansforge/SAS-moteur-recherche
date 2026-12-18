@@ -1,0 +1,15 @@
+services:
+  sas_cities.importer:
+    class: Drupal\sas_cities\CitiesImporter
+    arguments:
+      - '@entity_type.manager'
+      - '@term.territory'
+      - '@geofield.wkt_generator'
+
+  sas_cities.check:
+    class: Drupal\sas_cities\CitiesCheck
+    arguments:
+      - '@entity_type.manager'
+      - '@geofield.wkt_generator'
+      - '@transliteration'
+      - '@file_url_generator'

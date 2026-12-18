@@ -29,7 +29,7 @@ class PreprocessAsyncLoader extends PreprocessHandlerBase {
    */
   public function execute() {
     if (isset($this->context['is_interfaced_aggregator']) && $this->context['is_interfaced_aggregator'] === TRUE) {
-      $directory_page_content_ajax = $this->variables["elements"]["directory_page_content_ajax"] ?? FALSE;
+      $directory_page_content_ajax = $this->variables["elements"]["directory_page_content_ajax"]['interfaced'] ?? FALSE;
       if (!$directory_page_content_ajax) {
         // We need to preprocess minimal infos for the loader content,
         // because in this context PreprocessNodeFullProfessionnelDeSante

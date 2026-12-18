@@ -50,3 +50,27 @@ services:
     class: Drupal\sas_snp\Service\InterfacedHelper
     arguments:
       - '@database'
+
+  sas_snp.pdm_interfaced_helper:
+    class: Drupal\sas_snp\Service\PdmInterfacedHelper
+    arguments:
+      - '@database'
+
+  sas_snp.unavailability_mapper:
+    class: Drupal\sas_snp\Mapper\UnavailabilityMapper
+
+  sas_snp.unavailability_query_manager:
+    class: Drupal\sas_snp\Service\SasSolrUnavailabilitiesQueryManager
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@cache.default'
+      - '@logger.factory'
+      - '@request_stack'
+      - '@transliteration'
+
+  sas_snp.unavailability_manager:
+    class: Drupal\sas_snp\Service\SasSolrUnavailabilitiesManager
+    arguments:
+      - '@sas_snp.unavailability_query_manager'
+      - '@sas_snp.unavailability_mapper'

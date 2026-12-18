@@ -129,6 +129,51 @@
   }
 }
 
+#card-panel {
+  #backdrop {
+    z-index: 0;
+  }
+
+  .vuemodal-sas {
+    z-index: 50;
+
+    top: var(--sas-header-height);
+    right: 0;
+    left: auto;
+    bottom: auto;
+
+    transform: none;
+
+    max-height: none;
+    max-width: none;
+    height: calc(100% - var(--sas-header-height));
+    width: 66.66vw !important;  // sass-lint:disable-line no-important
+
+    animation: slide-in 0.5s ease;
+  }
+
+  .ui-dialog-titlebar {
+    padding: 45px;
+  }
+
+  .ui-dialog-titlebar:after {
+    display: none;
+  }
+
+  .ui-dialog-title {
+    font-size: 1.5rem;
+  }
+}
+
+@keyframes slide-in {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 #cnam-validation-form-ajax-wrapper {
   .wrapper-btn-actions {
     position: sticky;
@@ -440,6 +485,77 @@
       }
     }
   }
+
+  .available-slots {
+    position: relative;
+
+    .current-available-slot {
+      width: torem(110);
+      height: torem(35);
+      background: none;
+      outline: none;
+      border: 1px $sas-grey4 solid;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+
+      &.has-error {
+        border: 2px $sas-red1 solid;
+      }
+
+      &:focus {
+        border: 2px $sas-blue4 solid;
+      }
+
+      i {
+        margin-left: auto;
+      }
+    }
+
+    .available-slot-list {
+      position: absolute;
+      top: torem(38);
+      left: torem(262);
+      width: torem(110);
+      max-height: torem(160);
+      background-color: $white;
+      border: 1px $sas-grey4 solid;
+      border-radius: 4px;
+      overflow-y: scroll;
+      text-align: center;
+      z-index: 50;
+
+      .available-slot-item {
+        display: flex;
+        align-items: center;
+        padding: 3px;
+
+        button {
+          background: none;
+          outline: none;
+          border: 0;
+          width: 100%;
+          height: torem(35);
+
+          &:hover,
+          &:focus {
+            border: 1px $sas-blue4 solid;
+            border-radius: 4px;
+          }
+        }
+
+        &.selected {
+          color: $sas-blue4;
+        }
+      }
+    }
+  }
+
+  .plage-error-notification {
+    .notice-wrapper {
+      width: 100%;
+    }
+  }
 }
 /* #endregion */
 
@@ -453,6 +569,13 @@
   border-radius: 4px;
 }
 /* #endregion */
+
+.orientation-confirmation-txt {
+  font-size: torem(18);
+  text-align: center;
+  color: $blue2;
+  font-weight: 500;
+}
 
 /* #region Welcome Popin First Connection */
 .wrapper-dialog-sas-welcome-popin {
@@ -517,44 +640,6 @@
 /* #endregion */
 
 /* #region Modal register snp slot profesional */
-
-.temp-reg-tab {
-  display: flex;
-  gap: 5px; // sass-lint:disable-line no-misspelled-properties
-  margin-bottom: 40px;
-
-  .register-name {
-    text-decoration: underline;
-    color: $blue2;
-    font-weight: 600;
-    margin-right: 30px;
-    font-size: torem(16);
-  }
-
-  .register-type {
-    font-weight: 700;
-    color: $black;
-    margin-right: 30px;
-  }
-
-  .register-phone {
-    display: flex;
-    align-items: center;
-    font-size: torem(16);
-
-    a {
-      color: $blue2;
-    }
-
-    &::before {
-      @extend %fonticon;
-      content: $sas-icon-phone;
-      text-decoration: none;
-      font-size: 16px;
-      margin-right: 5px;
-    }
-  }
-}
 
 .ui-dialog-content .additional-information-wrapper {
   background-color: $sas-grey1;
@@ -700,34 +785,11 @@
   align-items: center;
   background: $sas-grey3;
   padding: 30px;
+}
 
-  .confirm-name {
-    text-decoration: underline;
-    color: $blue2;
-    font-weight: 700;
-    margin-right: 30px;
-  }
-  .confirm-type {
-    font-weight: 700;
-    color: $grey22;
-    margin-right: 30px;
-  }
-  .confirm-phone {
-    display: flex;
-    align-items: center;
-
-    a {
-      color: $blue2;
-    }
-
-    &::before {
-      content: $sas-icon-phone;
-      text-decoration: none;
-      font-family: $icomoon-font-family-sas;
-      font-size: 20px;
-      margin-right: 5px;
-    }
-  }
+.confirm-tab-type {
+  margin-block-start: 0;
+  margin-block-end: 40px;
 }
 
 /* #endregion */
@@ -859,6 +921,12 @@
 
   .participation-sas {
     padding: 0 0 25px;
+
+    .sas-participation-desc {
+      background-color: $sas-grey1;
+      padding: 20px 15px;
+      border-radius: 4px;
+    }
 
     span:first-child {
       padding-top: 20px;
@@ -1089,6 +1157,7 @@
       width: 100%;
       max-width: 300px;
       position: relative;
+
       .editor-selector {
         border: 1px solid $grey3;
         border-radius: 4px;
@@ -1100,6 +1169,7 @@
         padding: 6px 10px;
         font-family: $font-mont;
         font-style: italic;
+
         &::after {
           content: $icon-down;
           font-family: $icomoon-font-family;
@@ -1112,12 +1182,14 @@
           right: 12px;
           top: 7px;
         }
+
         &.select-opened {
           &::after {
             content: $icon-up;
           }
         }
       }
+
       .editor-select {
         position: absolute;
         z-index: 10;
@@ -1135,6 +1207,7 @@
         border-radius: 4px;
         border-bottom: 1px solid $grey3;
         display: flex;
+
         input {
           flex: 1;
           padding: 8px 13px;
@@ -1146,6 +1219,7 @@
         max-height: 274px;
         overflow-y: auto;
         overflow-x: hidden;
+
         li {
           border-bottom: 1px solid $grey3;
           padding-right: 13px;
@@ -1156,19 +1230,33 @@
             color: $black;
             padding-right: 40px;
             cursor: pointer;
+
             &:before {
               position: absolute;
               right: 0;
               margin: 0;
             }
+
             &:after {
               left: auto;
               right: 3px;
               top: 20px;
             }
+
+            .editor-cpts {
+              background: $sas-green16;
+              color: $white;
+              font-size: 10px;
+              font-weight: 600;
+              padding: 2px 8px;
+              border-radius: 4px;
+              height: 22px;
+              margin-left: 8px;
+            }
           }
         }
       }
+
       & + .tag-list {
         margin-top: 10px;
       }
@@ -1308,12 +1396,15 @@
       font-size: torem(14);
     }
   }
+
   .ui-autocomplete-input {
     font-style: italic;
   }
+
   .ui-autocomplete-loading {
     background-repeat: no-repeat !important; // sass-lint:disable-line no-important
   }
+
   [id*='edit-participation-sas-via--'] {
     font-style: italic;
 
@@ -1321,6 +1412,7 @@
       font-style: normal;
     }
   }
+
   #autocomplete-error-text {
     padding: 10px 0;
   }

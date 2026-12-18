@@ -16,3 +16,28 @@ services:
       - '@entity_field.manager'
     tags:
       - { name: normalizer, priority: 2 }
+
+  sas_practitioner_settings.helper:
+    class: Drupal\sas_entity_snp_user\Service\SasPractitionerSettingsHelper
+    arguments:
+      - '@sas_api_client.service'
+
+  sas_snp_user_data.sas_practitioner_settings_mapper:
+    class: Drupal\sas_entity_snp_user\Mapper\PractitionerSettingsMapper
+
+  sas_snp_user_data.sas_practitioner_settings_query_manager:
+    class: 'Drupal\sas_entity_snp_user\Service\SasPractitionerSettingsQueryManager'
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@cache.default'
+      - '@logger.factory'
+      - '@transliteration'
+      - '@request_stack'
+
+  sas_snp_user_data.sas_practitioner_settings_manager:
+    class: Drupal\sas_entity_snp_user\Service\SasPractitionerSettingsSearchManager
+    arguments:
+      - '@request_stack'
+      - '@sas_snp_user_data.sas_practitioner_settings_query_manager'
+      - '@sas_snp_user_data.sas_practitioner_settings_mapper'

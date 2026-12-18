@@ -74,7 +74,7 @@ class SasSearchManager extends SanteSearchSolrDirectory implements SasSearchMana
     CacheBackendInterface $cache,
     SanteSearchDirectoryEtablishment $etablishmentHelpers,
     SasSolrQueryManagerInterface $sas_solr_query_manager,
-    SasSolrPractitionerQueryManager $solr_practitioner_query
+    SasSolrPractitionerQueryManager $solr_practitioner_query,
   ) {
     parent::__construct($localisationHelpers, $forgeRequest, $solrManager, $state,
       $request_stack, $entityTypeManager, $cache, $etablishmentHelpers);

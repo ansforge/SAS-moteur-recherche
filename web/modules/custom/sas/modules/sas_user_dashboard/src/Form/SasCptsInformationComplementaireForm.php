@@ -54,7 +54,7 @@ class SasCptsInformationComplementaireForm extends FormBase {
     DashboardUserInterface $dashboard,
     SasSearchIndexHelperInterface $sas_search_index_helper,
     CurrentRouteMatch $routeMatch,
-    SnpContentHelper $sas_snp_content_helper
+    SnpContentHelper $sas_snp_content_helper,
   ) {
     $this->dashboard = $dashboard;
     $this->sasSearchIndexHelper = $sas_search_index_helper;

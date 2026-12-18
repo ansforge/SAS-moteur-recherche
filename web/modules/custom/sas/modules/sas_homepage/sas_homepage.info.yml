@@ -1,7 +1,7 @@
 name: 'SAS homepage'
 type: module
 description: 'Manage homepage feature for SAS.'
-core_version_requirement: '^9 || ^10'
+core_version_requirement: '^9 || ^10 || ^11'
 package: 'ANS - SAS'
 dependencies:
   - drupal:file

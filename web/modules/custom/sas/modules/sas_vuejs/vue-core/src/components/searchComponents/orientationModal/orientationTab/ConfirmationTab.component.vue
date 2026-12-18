@@ -1,25 +1,55 @@
 <template>
   <div>
     <div class="confirm-tab">
-      <div class="temp-reg-tab">
-        <div v-if="type === OrientationConst.SURNUMERAIRE"> Vous adressez un patient surnuméraire à</div>
-        <div v-if="type === OrientationConst.PLAGE || type === OrientationConst.CRENEAUX"> Vous adressez un patient à</div>
-      </div>
+      <Switch
+        :current="type"
+        :cases="[
+          {
+            id: OrientationConst.SURNUMERAIRE,
+            value: `Vous adressez un patient surnuméraire à`,
+          },
+          {
+            id: [OrientationConst.PLAGE, OrientationConst.CRENEAUX],
+            value: `Vous adressez un patient à`,
+          },
+        ]"
+      >
+        <template #default="props">
+          <p
+            v-if="props.case"
+            class="confirm-tab-type"
+          >
+            {{ props.case.value }}
+          </p>
+        </template>
+      </Switch>
+
       <HealthOfferSummary
         class="modal-summary-grid modal-confirm-summary-grid"
         v-bind="summary"
       />
-      <div class="date-popin"> {{ dateLabel }}</div>
+
+      <div>{{ dateLabel }}</div>
     </div>
+
     <div class="wrapper-btn-actions">
-      <button type="button" class="btn-highlight-outline btn-cancel js-btn-cancel" @click="update">
+      <button
+        type="button"
+        class="btn-highlight-outline btn-cancel js-btn-cancel"
+        @click="update"
+      >
         Modifier
       </button>
-      <button type="submit" class="btn-hightlight-outline form-submit" @click="save">
+
+      <button
+        type="submit"
+        class="btn-hightlight-outline form-submit"
+        data-cy="confirm-button"
+        @click="save"
+      >
         Confirmer
       </button>
     </div>
-
   </div>
 </template>
 
@@ -31,6 +61,7 @@ import utc from 'dayjs/plugin/utc';
 import { computed } from 'vue';
 import OrientationConst from '@/const/orientation.const';
 
+import Switch from '@/components/sharedComponents/Switch.component.vue';
 import HealthOfferSummary from '@/components/sharedComponents/HealthOfferSummary.component.vue';
 
 dayjs.locale('fr');
@@ -40,6 +71,7 @@ export default {
   name: 'ConfirmationTab',
   components: {
     HealthOfferSummary,
+    Switch,
   },
   props: {
     summary: {
@@ -58,7 +90,15 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    rdvTime: {
+      type: Object,
+      default: () => ({}),
+    },
   },
+  emits: [
+    'confirmationUpdate',
+    'confirmationSave',
+  ],
   setup(props, { emit }) {
     const timeLabel = computed(() => {
       const labelSeparated = props.calendarSlotData.time
@@ -79,7 +119,7 @@ export default {
           return `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY [à] ')} ${timeLabel.value.startTime}`;
 
         case OrientationConst.PLAGE:
-          return `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY')} sur la plage ${timeLabel.value.startTime} - ${timeLabel.value.endTime}`;
+          return `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY')} à ${props.rdvTime.hours}h${props.rdvTime.minutes} sur la plage ${timeLabel.value.startTime} - ${timeLabel.value.endTime}`;
 
         default:
           return '';

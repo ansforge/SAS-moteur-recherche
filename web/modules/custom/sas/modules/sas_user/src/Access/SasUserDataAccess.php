@@ -23,6 +23,14 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class SasUserDataAccess implements AccessInterface {
 
+  const DRUPAL_ACCOUNT_ACCESS_ROLES = [
+    SasUserConstants::SAS_STRUCT_MANAGER_ROLE,
+    SasUserConstants::SAS_ACCOUNT_MANAGER_ROLE,
+    SasUserConstants::SAS_REGULATOR_OSNP_ROLE,
+    SasUserConstants::SAS_SU_IOA_ROLE,
+    SasUserConstants::SAS_REFERENT_TERRITORIAL_ROLE,
+  ];
+
   /**
    * CurrentRouteMatch service.
    *
@@ -93,7 +101,7 @@ class SasUserDataAccess implements AccessInterface {
     SasDelegataireHelperInterface $delegataireHelper,
     SasKeycloakPscUserInterface $pscUser,
     EntityTypeManagerInterface $entity_type_manager,
-    SasSnpUserDataHelper $sasSnpUserDataHelper
+    SasSnpUserDataHelper $sasSnpUserDataHelper,
   ) {
     $this->currentRouteMatch = $currentRouteMatch;
     $this->dashboard = $dashboard;
@@ -172,10 +180,10 @@ class SasUserDataAccess implements AccessInterface {
     }
 
     /*
-     * Access for Gestionnaire de Structure user.
+     * Drupal account role access.
      */
     if (
-      in_array(SasUserConstants::SAS_STRUCT_MANAGER_ROLE, $account->getRoles()) &&
+      array_intersect($account->getRoles(), self::DRUPAL_ACCOUNT_ACCESS_ROLES) &&
       (empty($userId) || $userId == $account->id())
     ) {
       $access = TRUE;

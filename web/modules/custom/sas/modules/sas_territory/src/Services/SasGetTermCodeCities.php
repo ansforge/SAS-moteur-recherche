@@ -200,7 +200,7 @@ class SasGetTermCodeCities implements SasGetTermCodeCitiesInterface {
     $storage = $this->entityTypeManager->getStorage('taxonomy_term');
     $query = $storage
       ->getQuery()->accessCheck()
-      ->condition('vid', 'sas_territoire')
+      ->condition('vid', '102', '!=')
       ->condition('field_sas_postal_codes', $postal_code, 'CONTAINS');
 
     return $query->execute();

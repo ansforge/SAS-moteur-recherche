@@ -46,7 +46,6 @@ class SasAvailabilityManager {
         ->fields([
           'nid' => $availability->getNid(),
           'has_snp' => (int) $availability->isHasSnp(),
-          'is_interfaced' => (int) $availability->isInterfaced(),
         ])
         ->execute();
       return TRUE;
@@ -71,7 +70,6 @@ class SasAvailabilityManager {
       $this->database->update('sas_snp_availability')
         ->fields([
           'has_snp' => (int) $availability->isHasSnp(),
-          'is_interfaced' => (int) $availability->isInterfaced(),
         ])
         ->condition('nid', $availability->getNid())
         ->execute();
@@ -101,7 +99,7 @@ class SasAvailabilityManager {
 
       $result = $query->execute()->fetchAssoc();
       if ($result) {
-        return SasAvailability::create($result['nid'], $result['has_snp'], $result['is_interfaced']);
+        return SasAvailability::create($result['nid'], $result['has_snp']);
       }
       return NULL;
     }
@@ -129,7 +127,7 @@ class SasAvailabilityManager {
 
     $availabilities = [];
     foreach ($results as $result) {
-      $availabilities[$result->nid] = SasAvailability::create($result->nid, $result->has_snp, $result->is_interfaced);
+      $availabilities[$result->nid] = SasAvailability::create($result->nid, $result->has_snp);
     }
 
     return $availabilities;

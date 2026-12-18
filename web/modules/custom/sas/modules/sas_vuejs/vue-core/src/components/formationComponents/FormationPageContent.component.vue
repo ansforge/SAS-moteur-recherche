@@ -1,20 +1,22 @@
 <template>
   <div class="formation-article-content">
     <div class="formation-content">
-      <p class="formation-rubrique">{{ themeTitle }}</p>
+      <p class="formation-rubrique">
+        {{ themeTitle }}
+      </p>
       <h1>{{ currentTitle }}</h1>
 
       <component
-        v-for="(item, idx) in currentPageItems"
         :is="item.component"
+        v-for="(item, idx) in currentPageItems"
         v-bind="item"
         :key="`formation-content-${idx}`"
       />
     </div>
 
     <FormationPagination
-      :hasNext="hasNext"
-      :hasPrevious="hasPrevious"
+      :hasNext
+      :hasPrevious
       @go-to-previous="goToPrevious"
       @go-to-next="goToNext"
     />
@@ -33,6 +35,14 @@ import FileBloc from '@/components/formationComponents/FormationFileBloc.compone
 import FormationPagination from '@/components/formationComponents/FormationPagination.component.vue';
 
 export default {
+  components: {
+    TitleBloc,
+    TextBloc,
+    ImgVidBloc,
+    InformationBloc,
+    FileBloc,
+    FormationPagination,
+  },
   props: {
     currentPageData: {
       type: Object,
@@ -50,14 +60,6 @@ export default {
       type: Object,
       default: () => ({}),
     },
-  },
-  components: {
-    TitleBloc,
-    TextBloc,
-    ImgVidBloc,
-    InformationBloc,
-    FileBloc,
-    FormationPagination,
   },
   setup(props) {
     const currentTitle = computed(() => props.currentPageData.title);

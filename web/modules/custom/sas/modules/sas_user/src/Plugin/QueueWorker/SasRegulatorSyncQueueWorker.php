@@ -46,7 +46,7 @@ class SasRegulatorSyncQueueWorker extends QueueWorkerBase implements ContainerFa
     $plugin_id,
     $plugin_definition,
     QueueFactory $queue,
-    ClientEndpointPluginManager $sas_api_client
+    ClientEndpointPluginManager $sas_api_client,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->queue = $queue;
@@ -60,7 +60,7 @@ class SasRegulatorSyncQueueWorker extends QueueWorkerBase implements ContainerFa
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -81,6 +81,8 @@ class SasRegulatorSyncQueueWorker extends QueueWorkerBase implements ContainerFa
     }
 
     $regulator_data = $data->getRegulatorSyncPayload();
+    \Drupal::logger('sas_user_user_login')
+      ->notice('This Regulator "@email" Sync Queue Worker execute', ['@email' => $regulator_data['email']]);
 
     try {
       $this->sasApiClient->aggregator($data->getEndpointPlugin(), [

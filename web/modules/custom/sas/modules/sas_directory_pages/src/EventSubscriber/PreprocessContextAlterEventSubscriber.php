@@ -28,7 +28,7 @@ class PreprocessContextAlterEventSubscriber implements EventSubscriberInterface 
    * @param \Drupal\sas_core\SasCoreServiceInterface $sasCoreService
    */
   public function __construct(
-    SasCoreServiceInterface $sasCoreService
+    SasCoreServiceInterface $sasCoreService,
   ) {
     $this->sasCoreService = $sasCoreService;
   }

@@ -104,9 +104,9 @@
     height: 100%;
     flex-direction: column;
 
-   
+
     th,
-    tr, 
+    tr,
     td {
       display: block;
     }
@@ -131,10 +131,11 @@
     margin: 0 0 10px;
     position: relative;
     border: 0;
-    cursor: pointer;
+
     &[role='button'] {
       cursor: pointer;
     }
+
     &.slot-is-full {
       background: $sas-orange;
     }
@@ -158,7 +159,7 @@
       display: none;
     }
 
-    &:hover {
+    &:not(.no-hover-slot):hover {
       background-color: $sas-green10;
       .slot-header {
         display: none;
@@ -182,10 +183,12 @@
         background-color: $sas-blue10;
       }
     }
-    &:hover {
+
+    &:not(.no-hover-slot):hover {
       background-color: $sas-blue3;
     }
   }
+
   .slot-inactive:hover {
     background-color: $sas-green8;
     cursor: initial;
@@ -195,6 +198,19 @@
     .slot-header-hover {
       display: none;
     }
+  }
+
+  .cpts-slot::before {
+    width: 7px;
+    height: 49px;
+    display: block;
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-bottom-left-radius: 5px;
+    border-top-left-radius: 5px;
+    background: $sas-green16;
   }
 }
 #collapseDoctors {

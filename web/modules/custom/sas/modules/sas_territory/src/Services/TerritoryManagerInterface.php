@@ -26,4 +26,23 @@ interface TerritoryManagerInterface {
    */
   public function synchronizeWithSasApi(TermInterface $term, string $action): ?int;
 
+  /**
+   * Generate GUID with territory name.
+   *
+   * @param string $term_name
+   *
+   * @return string
+   */
+  public function generateGuid(string $term_name): string;
+
+  /**
+   * Check if GUID already exists.
+   *
+   * @param string $guid
+   * @param int|null $excluded_tid
+   *
+   * @return bool
+   */
+  public function isGuidExists(string $guid, int $excluded_tid = NULL): bool;
+
 }

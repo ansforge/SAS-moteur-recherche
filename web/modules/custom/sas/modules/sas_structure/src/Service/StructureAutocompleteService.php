@@ -25,7 +25,7 @@ class StructureAutocompleteService implements StructureAutocompleteServiceInterf
 
   public function __construct(
     FinessStructureHelperInterface $finess_structure_helper,
-    SosMedecinHelperInterface $sos_medecin_helper
+    SosMedecinHelperInterface $sos_medecin_helper,
   ) {
     $this->finessStructureHelper = $finess_structure_helper;
     $this->sosMedecinHerlper = $sos_medecin_helper;

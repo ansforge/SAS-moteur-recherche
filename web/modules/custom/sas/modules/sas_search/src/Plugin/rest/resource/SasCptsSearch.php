@@ -11,6 +11,7 @@ use Drupal\sas_search\Service\SasCptsSearchManager;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Provides a SAS search cpts Resource.
@@ -45,7 +46,7 @@ class SasCptsSearch extends ResourceBase {
     $plugin_definition,
     array $serializer_formats,
     LoggerInterface $logger,
-    SasCptsSearchManager $sas_cpts_search_manager
+    SasCptsSearchManager $sas_cpts_search_manager,
   ) {
     parent::__construct(
       $configuration,
@@ -64,7 +65,7 @@ class SasCptsSearch extends ResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -79,15 +80,18 @@ class SasCptsSearch extends ResourceBase {
   /**
    * Responds to entity GET requests.
    *
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    */
-  public function get(): JsonResponse {
+  public function get(Request $request): JsonResponse {
     $response = new CacheableJsonResponse();
     $cacheableMetadata = new CacheableMetadata();
     $cacheableMetadata->addCacheContexts(
       cache_contexts: ['url.query_args:code_insee']
-    );
-    $cacheableMetadata->setCacheMaxAge(max_age: 1300);
+    )
+      ->setCacheMaxAge(max_age: 1300)
+      ->addCacheTags([sprintf('cpts:insee:%s', $request->query->get('code_insee'))]);
     $response->setData($this->sasCptsSearchManager->makeCptsQuery());
     $response->addCacheableDependency($cacheableMetadata);
     return $response;

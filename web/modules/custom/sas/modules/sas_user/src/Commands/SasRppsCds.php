@@ -54,7 +54,7 @@ class SasRppsCds extends DrushCommands {
     StructureHelperInterface $structure_helper,
     SasCsvFileInterface $csv_file,
     SasCoreServiceInterface $sasCoreService,
-    Connection $database
+    Connection $database,
   ) {
     parent::__construct();
     $this->structureHelper = $structure_helper;

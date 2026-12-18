@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for sas_cities module.
+ *
+ * @DCG
+ * This file is no longer required in Drupal 8.
+ * @see https://www.drupal.org/node/2217931
+ */
+
+use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\StreamWrapper\StreamWrapperManager;
+use Drupal\sas_cities\Enum\SasCitiesConstants;
+use Drupal\sas_snp\Enum\SnpConstant;
+
+/**
+ * Implements hook_file_download().
+ */
+function sas_cities_file_download($uri) {
+  if (StreamWrapperManager::getScheme($uri) == 'private' && preg_match('|^' . SasCitiesConstants::SAS_CITIES_DIRECTORY . '/(.*)$|', $uri) > 0) {
+    $allowed_roles = [
+      SnpConstant::SAS_ADMINISTRATEUR,
+      SnpConstant::SAS_ADMINISTRATEUR_NATIONAL,
+      'administrator',
+      'administrateur',
+    ];
+
+    if (empty(array_intersect($allowed_roles, Drupal::currentUser()->getRoles()))) {
+      return -1;
+    }
+
+    $target = StreamWrapperManager::getTarget($uri);
+    return [
+      'Content-disposition' => 'attachment; filename="' . $target . '"',
+    ];
+  }
+
+  return NULL;
+}
+
+/**
+ * Implements callback_allowed_values.
+ */
+function sas_cities_field_verified_allowed_values(FieldStorageDefinitionInterface $definition, FieldableEntityInterface $entity = NULL, &$cacheable = TRUE) {
+  $cacheable = FALSE;
+  $values = [];
+  if (isset($entity) && $entity->bundle() == 'cities') {
+    $values = SasCitiesConstants::FIELD_VERIFIED_VALUES;
+  }
+
+  return $values;
+}
+
+/**
+ * Get the field_verififed allowed values.
+ *
+ * @return string[]
+ */
+function _sas_cities_field_verified_allowed_values() {
+  return SasCitiesConstants::FIELD_VERIFIED_VALUES;
+}

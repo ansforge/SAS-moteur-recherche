@@ -9,11 +9,5 @@ export interface User {
     territoryApiId: string[];
     territory: Array<{ [key: string]: string }>;
 
-    current_user_timezone: string;
-
     roles: string[];
-
-    isPscUser: boolean;
-
-    rpps_adeli: string;
 }

@@ -4,13 +4,11 @@ namespace Drupal\sas_search\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Site\Settings;
-use Drupal\Core\Url;
 use Drupal\sas_api_client\Enum\SasAnalitycsLogConstant;
 use Drupal\sas_api_client\Service\SasAnalyticsLogServiceInterface;
 use Drupal\sas_geolocation\Service\SasGeolocationHelperInterface;
 use Drupal\sas_search\Service\SasSearchHelperInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -51,7 +49,7 @@ class SasSearchController extends ControllerBase {
     Settings $settings,
     SasSearchHelperInterface $sas_search_helper,
     SasAnalyticsLogServiceInterface $analytics_logger,
-    SasGeolocationHelperInterface $geolocation_helper
+    SasGeolocationHelperInterface $geolocation_helper,
   ) {
     $this->settings = $settings;
     $this->sasSearchHelper = $sas_search_helper;
@@ -78,6 +76,8 @@ class SasSearchController extends ControllerBase {
     $parameters = $request->query->all();
 
     $address = $parameters['loc'] ?? '';
+    $suggestedSearch = $this->sasSearchHelper->getSuggestedSearch($parameters['text'] ?? '');
+    $showOrphanCpts = !empty($suggestedSearch) && !empty($suggestedSearch['cpts']);
 
     // If origin parameter provided, it's LRM search.
     if (array_key_exists('origin', $parameters)) {
@@ -97,6 +97,15 @@ class SasSearchController extends ControllerBase {
         ));
       }
 
+      $origin = explode('-', $request->query->get('origin'));
+      $this->analyticsLogger->pushLog(
+        log_name: 'LrmOrigin',
+        data: [
+          'softwareName' => $origin[0],
+          'samuName' => $origin[1],
+        ]
+      );
+
       // Check if address components are provided and redirect to homepage if not.
       $address = $this->sasSearchHelper->newLocation($request);
       $this->analyticsLogger->pushLog(
@@ -106,20 +115,9 @@ class SasSearchController extends ControllerBase {
           'failed' => (int) empty($address),
         ]
       );
-      if (empty($address)) {
-        $this->analyticsLogger->pushLog(
-          log_name: 'LrmRedirectionStatus',
-          data: [
-            'redirectTo' => SasAnalitycsLogConstant::LOG_SEARCH_REDIRECT_HOMEPAGE,
-            'origin' => $request->query->get('origin'),
-            'url' => $request->getUri(),
-          ]
-        );
-        return new RedirectResponse(Url::fromRoute('<front>')->toString());
-      }
     }
 
-    $location = $this->geolocationHelper->getPlaceLocation($address);
+    $location = !empty($address) ? $this->geolocationHelper->getPlaceLocation($address) : NULL;
 
     return [
       'content' => [
@@ -129,17 +127,7 @@ class SasSearchController extends ControllerBase {
           'id' => 'sas-search-wrapper',
         ],
         '#cache' => [
-          'max-age' => 3600,
-          'contexts' => [
-            'url.query_args:loc',
-            'url.query_args:origin',
-            'url.query_args:practitioner',
-            'url.query_args:speciality',
-            'url.query_args:streetnumber',
-            'url.query_args:streetname',
-            'url.query_args:inseecode',
-            'url.query_args:city',
-          ],
+          'max-age' => 0,
         ],
         '#attached' => [
           'library' => [
@@ -148,10 +136,11 @@ class SasSearchController extends ControllerBase {
           'drupalSettings' => [
             'sas_vuejs' => [
               'parameters' => [
-                'location' => $location?->getObject(),
+                'location' => $location ? $location->getObject() : NULL,
                 'location_status' => !empty($location),
                 'location_input' => $address ?? '',
                 'maptiler_settings' => $this->entityTypeManager()->getStorage('geocoder_provider')->load('maptiler')->get('configuration'),
+                'showOrphanCpts' => $showOrphanCpts,
               ],
             ],
             'sas_environment' => $this->settings->get('sas_environment'),
@@ -197,16 +186,7 @@ class SasSearchController extends ControllerBase {
           ],
         ],
         '#cache' => [
-          'max-age' => 3600,
-          'contexts' => [
-            'url.query_args:origin',
-            'url.query_args:practitioner',
-            'url.query_args:speciality',
-            'url.query_args:streetnumber',
-            'url.query_args:streetname',
-            'url.query_args:inseecode',
-            'url.query_args:city',
-          ],
+          'max-age' => 0,
         ],
       ],
     ];

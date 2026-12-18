@@ -1,7 +1,10 @@
 <template>
   <div class="formation-home-wrapper">
     <div class="formation-home-content">
-      <h1 class="formation-home-main-title" v-html="$sanitize(pageTitle)" />
+      <h1
+        class="formation-home-main-title"
+        v-html="$sanitize(pageTitle)"
+      />
 
       <div class="formation-home-nav">
         <p>Vous êtes :</p>

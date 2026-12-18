@@ -1,5 +1,7 @@
 <template>
-  <h2 class="formation-subtitle">{{ currentTitle }}</h2>
+  <h2 class="formation-subtitle">
+    {{ currentTitle }}
+  </h2>
 </template>
 
 <script>

@@ -13,44 +13,27 @@ export default () => {
   function hoursSlotFormatted(hours) {
     let hoursFormat = hours;
     if (hours.length === 3) {
-      hoursFormat = `0${ hours}`;
+      hoursFormat = `0${hours}`;
     }
     return `${hoursFormat.substring(0, 2)}h${hoursFormat.substring(2, 4)}`;
   }
-
-  /**
-   * @description write a new orientation
-   */
-  const write = () => {
-    OrientationService.write();
-  };
 
   /**
    * Format date and time to post to server side with GMT+00:00
    * need date string
    * @returns {string}
    */
-  function formatDateTime(dateValue = null) {
-    // Get timezone
-    const date = dateValue ? dayjs(dateValue).tz('GMT') : dayjs();
+  function formatDateTime(dateValue = null, rdvTime = null) {
+    let date = dateValue ? dayjs(dateValue) : dayjs();
 
-    // date yyyy-mm-dd
-    const currrentDate = date.toISOString().split('T')[0];
+    if (rdvTime) {
+      date = dayjs(`${date.format('YYYY-MM-DD')}T${rdvTime.hours}:${rdvTime.minutes}:00+01:00`);
+    }
 
-    // to get 2 digit hh
-    const hour = date.get('hour').toString().padStart(2, '0');
-
-    // to get 2 digit mm
-    const minute = date.get('minute').toString().padStart(2, '0');
-
-    // to get 2 digit ss
-    const seconde = date.get('second').toString().padStart(2, '0');
-
-    // concat date and time and set timezone to GMT+00:00
-    return `${currrentDate}T${hour}:${minute}:${seconde}+00:00`;
+    return date.tz('GMT').format('YYYY-MM-DDTHH:mm:ss+00:00');
   }
 
-   async function setOrientationRegistration(orientationPayload) {
+  async function setOrientationRegistration(orientationPayload) {
     const data = await OrientationService.postOrientation(orientationPayload);
     const errorMessage = {
       status: 'error',
@@ -85,7 +68,6 @@ export default () => {
   }
 
   return {
-    write,
     hoursSlotFormatted,
     formatDateTime,
     setOrientationRegistration,

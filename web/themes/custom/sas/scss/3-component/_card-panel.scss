@@ -1,0 +1,97 @@
+#card-panel {
+  .ui-dialog-titlebar {
+    padding-bottom: torem(10);
+
+    .ui-dialog-title {
+      text-transform: none;
+    }
+  }
+
+  .ui-dialog-content {
+    padding-top: torem(10);
+  }
+}
+
+.card-panel-modal {
+  .card-panel-item {
+    padding-bottom: torem(15);
+  }
+
+  .card-panel-logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    i {
+      font-size: torem(24);
+      margin-right: torem(8);
+    }
+  }
+
+  .card-panel-phone-number {
+    display: table;
+    table-layout: auto;
+
+    .phone-item {
+      display: table-row;
+
+      .phone-type {
+        padding-right: torem(15);
+        font-weight: 600;
+      }
+
+      .phone-number {
+        display: table-cell;
+        padding-bottom: 8px;
+      }
+    }
+  }
+
+  .card-panel-additional-info-zone {
+    .additional-info-title {
+      font-weight: 700;
+    }
+
+    .additional-info-txt {
+      background-color: $sas-grey1;
+      padding: torem(15);
+      margin: 7px 0;
+      border-radius: 4px;
+      max-width: 60%;
+    }
+  }
+
+  .card-panel-itinerary {
+    .itinerary-label {
+      font-weight: 600;
+    }
+
+    .itinerary-content {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-top: torem(10);
+    }
+
+    i {
+      font-size: torem(30);
+      margin-right: torem(15);
+    }
+
+    .itinerary-infos {
+      p {
+        margin: 3px 0;
+      }
+    }
+  }
+
+  .card-panel-address {
+    .address-label {
+      font-weight: 600;
+    }
+  }
+
+  .card-panel-mapbox-container {
+    height: torem(375);
+  }
+}

@@ -6,15 +6,15 @@
     />
     <RegistrationAdditionalInformation
       v-if="showAdditionalInfo({ ss_sas_additional_info: additionalInfo }, userDataStore.currentUser)"
-      :additional-info="additionalInfo"
+      :additionalInfo
     />
 
     <component
       :is="componentName"
       v-bind="componentProps"
-      @registration-updated="$emit('registrationUpdated', $event)"
-      @close="$emit('close')" />
-
+      @registration-updated="$emit('registrationUpdated', $event ?? {})"
+      @close="$emit('close')"
+    />
   </div>
 </template>
 
@@ -36,7 +36,6 @@ dayjs.locale('fr');
 
 export default {
   name: 'RegistrationTab',
-  emits: ['registrationUpdated', 'close'],
   components: {
     Notification,
     RegistrationSurnumeraireTab,
@@ -71,6 +70,7 @@ export default {
       default: '',
     },
   },
+  emits: ['registrationUpdated', 'close'],
   setup(props) {
     const {
       showAdditionalInfo,
@@ -93,7 +93,7 @@ export default {
           return { date: props.date, update: props.update };
         case OrientationConst.PLAGE:
         case OrientationConst.CRENEAUX:
-          return { calendarSlotData: props.calendarSlotData };
+          return { calendarSlotData: props.calendarSlotData, slotType: props.type };
         default:
           return null;
       }

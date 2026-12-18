@@ -73,8 +73,8 @@ class SasTerritoryUsersUpdate {
     /* Gestion du context['sandbox'] */
     if (!isset($context['sandbox']['progress'])) {
       $context['sandbox']['progress'] = 0;
-      $context['results']['count'] = $context['sandbox']['max'] = self::getUserUids($postal_codes, TRUE);
-      $context['sandbox']['users'] = self::getUserUids($postal_codes);
+      $context['results']['count'] = $context['sandbox']['max'] = static::getUserUids($postal_codes, TRUE);
+      $context['sandbox']['users'] = static::getUserUids($postal_codes);
     }
 
     $users = User::loadMultiple(array_slice($context['sandbox']['users'], $context['sandbox']['progress'], 50));

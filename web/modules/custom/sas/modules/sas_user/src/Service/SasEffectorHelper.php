@@ -5,6 +5,7 @@ namespace Drupal\sas_user\Service;
 use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountProxy;
 use Drupal\sas_directory_pages\Entity\ProfessionnelDeSanteSas;
@@ -67,7 +68,7 @@ class SasEffectorHelper implements SasEffectorHelperInterface {
     Connection $database,
     AccountProxy $currentUser,
     SasKeycloakPscUserInterface $pscUser,
-    SasSnpUserDataHelper $sasSnpUserDataHelper
+    SasSnpUserDataHelper $sasSnpUserDataHelper,
   ) {
     $this->entityTypeManager = $entityTypeManager;
     $this->database = $database;
@@ -300,6 +301,31 @@ class SasEffectorHelper implements SasEffectorHelperInterface {
   /**
    * {@inheritDoc}
    */
+  public function getUserByNationalId($id_nat): ?UserInterface {
+    try {
+      /**
+       * @var \Drupal\user\Entity\User[] $user
+       */
+      $user = $this->entityTypeManager
+        ->getStorage('user')
+        ->loadByProperties([
+          'field_sas_rpps_adeli' => $id_nat,
+        ]);
+
+      if (empty($user)) {
+        return NULL;
+      }
+
+      return reset($user);
+    }
+    catch (\Exception $e) {
+      return NULL;
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
   public function isUserIdSettingsExists(string $rpps_adeli_num): bool {
     $query = $this->entityTypeManager->getStorage('sas_snp_user_data')
       ->getQuery()->accessCheck()
@@ -340,15 +366,9 @@ class SasEffectorHelper implements SasEffectorHelperInterface {
   }
 
   /**
-   * Loads a user's professional sheet based on the provided user ID.
-   *
-   * @param mixed $user_id
-   *   The user ID.
-   *
-   * @return mixed
-   *   Returns the corresponding node representing the PS sheet if found
+   * {@inheritDoc}
    */
-  public function getProfessionalSheetByUserId(mixed $user_id) {
+  public function getProfessionalSheetByUserId(mixed $user_id): ?EntityInterface {
     $id_parts = $this->getEffectorIdParts($user_id);
     // Retrieves the specific user ID from the extracted parts.
     $id_user = $id_parts['id'] ?? NULL;
@@ -366,6 +386,23 @@ class SasEffectorHelper implements SasEffectorHelperInterface {
     }
 
     return NULL;
+  }
+
+  /**
+   * Check if the idNat is a valide rpps or adeli number.
+   *
+   * @param mixed $id_nat
+   *
+   * @return mixed
+   */
+  public function isValidIdNat(mixed $id_nat): bool {
+    // RPPS: starts with 8, 12 digits in total.
+    $rpps_pattern = '/^8\d{11}$/';
+
+    // ADELI: starts with 0, 10 characters in total, one letter allowed.
+    $adeli_pattern = '/^0[a-zA-Z0-9]{9}$/';
+
+    return preg_match($rpps_pattern, $id_nat) || preg_match($adeli_pattern, $id_nat);
   }
 
 }

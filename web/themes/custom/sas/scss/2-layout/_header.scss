@@ -19,7 +19,7 @@
     padding: 0 40px;
   }
   @media screen and (min-width: $screen-lg-min) {
-    div.main-header-wrapper {
+    div.main-header-wrapper.main-header-sas {
       display: grid;
       align-content: center;
       grid-template-columns: 450px 1fr auto;
@@ -39,7 +39,7 @@
     }
   }
   @media screen and (max-width: $screen-md-max) {
-    div.main-header-wrapper {
+    div.main-header-wrapper.main-header-sas {
       align-items: flex-start;
       flex-wrap: nowrap;
     }

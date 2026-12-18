@@ -1,0 +1,26 @@
+sas_cities.home:
+  title: 'SAS - Villes'
+  description: 'SAS Imports'
+  parent: sas_config.main
+  route_name: sas_cities.import
+
+sas_cities.import:
+  title: 'Import'
+  description: 'Import des villes.'
+  parent: sas_cities.home
+  route_name: sas_cities.import
+  weight: 100
+
+sas_cities.export_cities_malformed:
+  title: 'Export'
+  description: 'Exports des villes mal-formées.'
+  parent: sas_cities.home
+  route_name: sas_cities.export_cities_malformed
+  weight: 200
+
+sas_cities.datanova:
+  title: 'Référentiel Datanova'
+  description: 'Mettre à jour le référentiel Datanova.'
+  parent: sas_cities.home
+  route_name: sas_cities.datanova_download
+  weight: 200

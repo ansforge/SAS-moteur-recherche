@@ -38,9 +38,9 @@ class AvailabilityBlockProvider implements AvailabilityBlockProviderInterface {
    *   The block manager.
    */
   public function __construct(
-      AccountProxyInterface $accountProxy,
-      BlockManagerInterface $blockManager
-    ) {
+    AccountProxyInterface $accountProxy,
+    BlockManagerInterface $blockManager,
+  ) {
     $this->accountProxy = $accountProxy;
     $this->blockManager = $blockManager;
   }

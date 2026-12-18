@@ -1,4 +1,4 @@
-import ROLES from '@/const/roles.const';
+import { ROLES } from '@/const';
 import { FaqService, SettingService } from '@/services';
 import { ThemesModel } from '@/models';
 
@@ -18,6 +18,10 @@ export default () => {
     return themesModel;
   }
 
+  /**
+   * @param {string[]} currentUserRoles
+   * @param {string} currentPage
+   */
   function getHighestRole(currentUserRoles, currentPage = 'faq') {
     // if the user roles are not defined in the array of roles
     let currentRole = 'anonymous';
@@ -48,7 +52,6 @@ export default () => {
   }
 
   async function getTerritories() {
-    // eslint-disable-next-line no-return-await
     return SettingService.getTerritories();
   }
 

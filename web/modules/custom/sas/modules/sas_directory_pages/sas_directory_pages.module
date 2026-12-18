@@ -6,6 +6,7 @@
  */
 
 use Drupal\sas_directory_pages\Entity\CareDealsSas;
+use Drupal\sas_directory_pages\Entity\EntiteGeographiqueSas;
 use Drupal\sas_directory_pages\Entity\FinessInstitutionSas;
 use Drupal\sas_directory_pages\Entity\HealthInstitutionSas;
 use Drupal\sas_directory_pages\Entity\ProfessionnelDeSanteSas;
@@ -31,5 +32,8 @@ function sas_directory_pages_entity_bundle_info_alter(array &$bundles): void {
   }
   if (isset($bundles['node']['care_deals'])) {
     $bundles['node']['care_deals']['class'] = CareDealsSas::class;
+  }
+  if (isset($bundles['node']['entite_geographique'])) {
+    $bundles['node']['entite_geographique']['class'] = EntiteGeographiqueSas::class;
   }
 }

@@ -1,16 +1,26 @@
 <template>
   <div class="wrapper-calendar">
     <table>
-      <caption class="sr-only">Calendrier des disponibilités du professionnel de santé</caption>
+      <caption class="sr-only">
+        Calendrier des disponibilités du professionnel de santé
+      </caption>
       <thead>
         <tr>
-          <th scope="col" v-for="(day, i) in days" :key="day">
+          <th
+            v-for="(day, i) in days"
+            :key="day"
+            scope="col"
+          >
             {{ baseDays[i] }} {{ day.dayNumber }}
           </th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(_, hour) in 24" :key="hour" :id="getTime(hour)">
+        <tr
+          v-for="(_, hour) in 24"
+          :id="getTime(hour)"
+          :key="hour"
+        >
           <td
             v-for="(day, dayIndex) in days"
             :key="day.dayNumber"
@@ -18,19 +28,22 @@
             :data-hour="hour"
             :class="{ unavailable: getUnavailableStyle(day.fullDate) }"
           >
-            <span v-if="dayIndex === 0" class="time">{{ getTime(hour) }}</span>
+            <span
+              v-if="dayIndex === 0"
+              class="time"
+            >{{ getTime(hour) }}</span>
             <Slot
               v-for="slot in findSlots(dayIndex + 1, hour)"
-              source="schedule"
               :key="`slot-${slot.id}`"
-              :current-data="slots"
-              :slot-data="slot"
+              source="schedule"
+              :currentData="slots"
+              :slotData="slot"
               :date="slot.dateByTimezone.format('YYYY-MM-DD')"
-              :first-day="firstDay"
-              :popin-create-dispo-config="popinCreateDispoConfig"
-              :popin-delete-config="popinDeleteConfig"
-              :start="start"
-              :end="end"
+              :firstDay="firstDay"
+              :popinCreateDispoConfig
+              :popinDeleteConfig
+              :start
+              :end
             />
           </td>
         </tr>
@@ -53,7 +66,6 @@ dayjs.extend(isSameOrAfter);
 
 export default {
   components: {
-    // eslint-disable-next-line vue/no-reserved-component-names
     Slot,
   },
   props: {

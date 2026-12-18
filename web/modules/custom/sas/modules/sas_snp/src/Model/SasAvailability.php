@@ -18,24 +18,16 @@ class SasAvailability {
   private bool $hasSnp;
 
   /**
-   * Field is_interfaced.
-   */
-  private bool $isInterfaced;
-
-  /**
    * Constructor for SasAvailability.
    *
    * @param int $nid
    *   The Nid node.
    * @param bool $hasSnp
    *   The field has_snp in SAS API.
-   * @param bool $isInterfaced
-   *   The field is_interfaced in aggreg.
    */
-  public function __construct(int $nid, bool $hasSnp, bool $isInterfaced) {
+  public function __construct(int $nid, bool $hasSnp) {
     $this->nid = $nid;
     $this->hasSnp = $hasSnp;
-    $this->isInterfaced = $isInterfaced;
   }
 
   /**
@@ -59,38 +51,22 @@ class SasAvailability {
   }
 
   /**
-   * Get the field is_interfaced in aggreg.
-   *
-   * @return bool
-   *   The field is_interfaced in aggreg.
-   */
-  public function isInterfaced(): bool {
-    return $this->isInterfaced;
-  }
-
-  /**
    * Create a new SasAvailability object.
    *
    * @param int $nid
    *   The Nid node.
    * @param bool $hasSnp
    *   The field has_snp in SAS API.
-   * @param bool $isInterfaced
-   *   The field is_interfaced in aggreg.
    *
    * @return SASAvailability
    *   A new SASAvailability object.
    */
-  public static function create(int $nid, bool $hasSnp, bool $isInterfaced): SasAvailability {
-    return new self($nid, $hasSnp, $isInterfaced);
+  public static function create(int $nid, bool $hasSnp): SasAvailability {
+    return new self($nid, $hasSnp);
   }
 
   public function setHasSnp($hasSnp): void {
     $this->hasSnp = $hasSnp;
-  }
-
-  public function setIsInterfaced($isInterfaced): void {
-    $this->isInterfaced = $isInterfaced;
   }
 
 }

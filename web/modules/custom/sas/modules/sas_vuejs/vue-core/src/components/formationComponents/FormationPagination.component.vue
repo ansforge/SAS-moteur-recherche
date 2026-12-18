@@ -6,7 +6,10 @@
       class="prev-article btn-highlight-outline"
       @click="$emit('go-to-previous')"
     >
-      <i class="icon icon-left" aria-hidden="true" />
+      <i
+        class="icon icon-left"
+        aria-hidden="true"
+      />
       Précédent
     </button>
 
@@ -17,7 +20,10 @@
       @click="$emit('go-to-next')"
     >
       Suivant
-      <i class="icon icon-right" aria-hidden="true" />
+      <i
+        class="icon icon-right"
+        aria-hidden="true"
+      />
     </button>
   </div>
 </template>
@@ -36,5 +42,9 @@ export default {
       default: false,
     },
   },
+  emits: [
+    'go-to-next',
+    'go-to-previous',
+  ],
 };
 </script>

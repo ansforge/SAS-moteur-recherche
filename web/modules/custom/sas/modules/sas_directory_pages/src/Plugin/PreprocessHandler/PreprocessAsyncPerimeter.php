@@ -41,7 +41,7 @@ class PreprocessAsyncPerimeter extends PreprocessHandlerBase {
       $this->variables["#attached"]["library"][] = 'sas_vuejs/aggreg-ps-calendar';
       // ---------
       $this->variables['directory_page_async_perimeter'] = TRUE;
-      $directory_page_content_ajax = $this->variables["elements"]["directory_page_content_ajax"] ?? FALSE;
+      $directory_page_content_ajax = $this->variables["elements"]["directory_page_content_ajax"]['interfaced'] ?? FALSE;
       if (!$directory_page_content_ajax) {
         // When not in the ajax context
         // we attach the library to trigger async content load.

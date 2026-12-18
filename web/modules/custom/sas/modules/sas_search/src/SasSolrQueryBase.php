@@ -78,7 +78,7 @@ abstract class SasSolrQueryBase implements SasSolrQueryInterface {
     CacheBackendInterface $cache,
     LoggerChannelFactoryInterface $logger_factory,
     TransliterationInterface $transliteration,
-    RequestStack $request_stack
+    RequestStack $request_stack,
   ) {
     $this->httpClient = $http_client;
     $this->configFactory = $config_factory;

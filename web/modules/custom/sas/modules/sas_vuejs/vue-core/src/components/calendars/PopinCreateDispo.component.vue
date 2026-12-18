@@ -1,17 +1,33 @@
 <template>
-  <slot :openModal="openModal" />
-  <ModalWrapper v-if="open" @on-close-modal="close" :title="config.group1.title" modal-class="modal-modif-dispo">
+  <slot :openModal />
+  <ModalWrapper
+    v-if="open"
+    :title="config.group1.title"
+    modalClass="modal-modif-dispo"
+    @on-close-modal="close"
+  >
     <div>
-      <div class="form-errors errors" v-if="errors.length">
+      <div
+        v-if="errors.length"
+        class="form-errors errors"
+      >
         <ul class="resetul">
-          <li v-for="(error, i) in errors" :key="i">
-            {{error}}
+          <li
+            v-for="(error, i) in errors"
+            :key="i"
+          >
+            {{ error }}
           </li>
         </ul>
       </div>
-      <p v-if="config.group1.subtitle">{{config.group1.subtitle}}</p>
+      <p v-if="config.group1.subtitle">
+        {{ config.group1.subtitle }}
+      </p>
       <form @submit.prevent="checkBeforeSubmit">
-        <div v-if="loading" class="simple-loader-backdrop">
+        <div
+          v-if="loading"
+          class="simple-loader-backdrop"
+        >
           <div class="center-content-horizontal">
             <div class="loader-wrapper">
               <div class="lds-ring">
@@ -21,97 +37,170 @@
             </div>
           </div>
         </div>
+
         <fieldset class="fieldset-date">
-          <legend class="sr-only">Paramétrage de la date et heure</legend>
+          <legend class="sr-only">
+            Paramétrage de la date et heure
+          </legend>
           <div class="form-item form-type-date">
             <label for="edit-date">
-              {{config.group2.date}}
-              <span class="form-required" title="Ce champ est requis.">*</span> :
+              {{ config.group2.date }}
+              <span
+                class="form-required"
+                title="Ce champ est requis."
+              >*</span> :
             </label>
-            <input id="edit-date" type="date" v-model="form.date" :min="todayDate">
+            <input
+              id="edit-date"
+              v-model="form.date"
+              type="date"
+              data-cy="availability-date-picker"
+              :min="todayDate"
+            >
           </div>
+
+          <!--start hour-->
           <div class="form-item form-type-select js-form-type-select">
             <label for="from">
-              {{config.group2.from}}
-              <span class="form-required" title="Ce champ est requis.">*</span> :
+              {{ config.group2.from }}
+              <span
+                class="form-required"
+                title="Ce champ est requis."
+              >*</span> :
             </label>
-            <select name="" id="from" v-model="form.from" @change="getEndHour">
-              <option v-for="(option, index) in getStartHoursOptions()" :key="index" :value="option.value">{{option.label}}</option>
+            <select
+              id="from"
+              v-model="form.from"
+              name="startDate"
+              data-cy="start-time-dropdown-list"
+              @change="getEndHour"
+            >
+              <option
+                v-for="(option, index) in getStartHoursOptions()"
+                :key="index"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
             </select>
           </div>
+
+          <!--end hour-->
           <div class="form-item form-type-select js-form-type-select">
             <label for="to">
-              {{config.group2.to}}
-              <span class="form-required" title="Ce champ est requis.">*</span> :
+              {{ config.group2.to }}
+              <span
+                class="form-required"
+                title="Ce champ est requis."
+              >*</span> :
             </label>
-            <select name="" id="to" v-model="form.to">
-              <option v-for="(option, index) in hoursOptions" :key="index" :value="option.value">{{option.label}}</option>
+            <select
+              id="to"
+              v-model="form.to"
+              name="endDate"
+              data-cy="end-time-dropdown-list"
+            >
+              <option
+                v-for="(option, index) in hoursOptions"
+                :key="index"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
             </select>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend class="sr-only">Choix du type de rendez-vous</legend>
+          <legend class="sr-only">
+            Choix du type de rendez-vous
+          </legend>
           <div class="wrapper-edit-types">
+            <!--type slot-->
             <div class="form-item radio-standard">
               <input
+                id="visibility"
                 type="radio"
                 name="choice-visibility"
-                id="visibility"
                 :checked="form.typeOfAppointment === 'single'"
+                data-cy="time-slot-radio-button"
                 @click="form.typeOfAppointment = 'single'"
               >
-              <label for="visibility">
+              <label
+                for="visibility"
+                data-cy="time-slot-frame"
+              >
                 <span>
-                  {{config.group3.consultation}}
+                  {{ config.group3.consultation }}
                   <span class="example">(Ex. : 10h00-10h15, 10h15-10h30, ...)</span>
                 </span>
               </label>
             </div>
 
+            <!--type period-->
             <div class="form-item radio-standard">
               <input
-                type="radio"
                 id="nb_patient"
-                name="choice-visibility"
                 ref="radioInputToFocusOn"
+                type="radio"
+                name="choice-visibility"
                 :checked="form.typeOfAppointment === 'multiple'"
+                data-cy="time-window-radio-button"
                 @click="form.typeOfAppointment = 'multiple'"
               >
-              <label for="nb_patient">
+              <label
+                for="nb_patient"
+                data-cy="time-window-frame"
+              >
                 <span class="nb-patient">
-                  {{nbPatientSentence.partOne}}
+                  {{ nbPatientSentence.partOne }}
                   <input
-                    type="number"
                     ref="nbPatientInput"
                     v-model="form.patientNb"
+                    type="number"
                     :disabled="form.typeOfAppointment !== 'multiple'"
+                    data-cy="patient-amount-field"
                     min="1"
                   >
-                  {{nbPatientSentence.partTwo}}
+                  {{ nbPatientSentence.partTwo }}
                 </span>
               </label>
             </div>
           </div>
+
+          <!--message if hours are to far-->
           <p
             v-if="form.typeOfAppointment === 'single' && startAndEndHourAreTooFarApart"
             class="txt-red"
-          >Pour les disponibilités supérieures à 1h, la création d'une plage horaire est recommandée</p>
+          >
+            Pour les disponibilités supérieures à 1h, la création d'une plage horaire est recommandée
+          </p>
         </fieldset>
 
+        <!--consultation type-->
         <fieldset class="consultation">
-          <legend class="txt-bold-big">Type de consultation : </legend>
+          <legend class="txt-bold-big">
+            Type de consultation :
+          </legend>
           <div class="fieldset-wrapper">
             <div class="form-wrapper">
               <div class="form-item form-type-checkbox">
                 <input
-                  type="checkbox"
+                  id="consultation_modality_physical"
                   v-model="form.modalities"
+                  type="checkbox"
+                  data-cy="office-visit-checkbox"
                   :value="config.group4.office"
-                  id="consultation_modality_physical">
-                <label for="consultation_modality_physical">
-                  <span class="tag-letter" aria-hidden="true">{{config.group4.initialOffice}}</span>
-                  {{config.group4.office}}
+                >
+                <label
+                  for="consultation_modality_physical"
+                  data-cy="office-visit-label"
+                >
+                  <span
+                    class="tag-letter"
+                    aria-hidden="true"
+                  >{{ config.group4.initialOffice }}</span>
+                  {{ config.group4.office }}
                 </label>
               </div>
             </div>
@@ -119,13 +208,21 @@
             <div class="form-wrapper">
               <div class="form-item form-type-checkbox">
                 <input
-                  type="checkbox"
+                  id="consultation_modality_teleconsultation"
                   v-model="form.modalities"
+                  type="checkbox"
+                  data-cy="teleconsultation-checkbox"
                   :value="config.group4.teleconsultation"
-                  id="consultation_modality_teleconsultation">
-                <label for="consultation_modality_teleconsultation">
-                  <span class="tag-letter" aria-hidden="true">{{config.group4.initialTeleconsultation}}</span>
-                  {{config.group4.teleconsultation}}
+                >
+                <label
+                  for="consultation_modality_teleconsultation"
+                  data-cy="teleconsultation-label"
+                >
+                  <span
+                    class="tag-letter"
+                    aria-hidden="true"
+                  >{{ config.group4.initialTeleconsultation }}</span>
+                  {{ config.group4.teleconsultation }}
                 </label>
               </div>
             </div>
@@ -133,36 +230,69 @@
             <div class="form-wrapper">
               <div class="form-item form-type-checkbox">
                 <input
-                  type="checkbox"
+                  id="consultation_modality_home"
                   v-model="form.modalities"
+                  type="checkbox"
+                  data-cy="home-visit-checkbox"
                   :value="config.group4.home"
-                  id="consultation_modality_home">
-                <label for="consultation_modality_home">
-                  <span class="tag-letter" aria-hidden="true">{{config.group4.initialHome}}</span>
-                  {{config.group4.home}}
+                >
+                <label
+                  for="consultation_modality_home"
+                  data-cy="home-visit-label"
+                >
+                  <span
+                    class="tag-letter"
+                    aria-hidden="true"
+                  >{{ config.group4.initialHome }}</span>
+                  {{ config.group4.home }}
                 </label>
               </div>
             </div>
           </div>
         </fieldset>
 
+        <!--weekly occurence-->
         <fieldset class="weekly-recurrence">
-          <legend class="txt-bold-big">Créer une récurrence hebdomadaire :</legend>
+          <legend class="txt-bold-big">
+            Créer une récurrence hebdomadaire :
+          </legend>
           <div class="fieldset-wrapper">
-            <div class="form-wrapper" v-for="(day, i) in days" :key="i">
+            <div
+              v-for="(day, i) in days"
+              :key="i"
+              class="form-wrapper"
+            >
               <div class="form-item form-type-checkbox">
-                <input type="checkbox" v-model="form.repeat" :value="i + 1" :id="day">
-                <label :for="day">{{config.group5.jours}} {{day}}</label>
+                <input
+                  :id="day"
+                  v-model="form.repeat"
+                  type="checkbox"
+                  :value="i + 1"
+                >
+                <label
+                  :for="day"
+                  :data-cy="`${mappingDays[day]}-label`"
+                >{{ config.group5.jours }} {{ day }}</label>
               </div>
             </div>
           </div>
         </fieldset>
 
+        <!--modal cta-->
         <div class="wrapper-btn-actions">
-          <button type="button" class="btn-highlight-outline btn-cancel js-btn-cancel" @click="close">
+          <button
+            type="button"
+            class="btn-highlight-outline btn-cancel js-btn-cancel"
+            @click="close"
+          >
             Annuler
           </button>
-          <button type="submit" class="btn-hightlight-outline form-submit" :disabled="loading">
+          <button
+            type="submit"
+            class="btn-hightlight-outline form-submit"
+            data-cy="save-button"
+            :disabled="loading"
+          >
             Enregistrer
           </button>
         </div>
@@ -173,31 +303,41 @@
 
 <script>
 import {
- ref, reactive, computed, nextTick,
+ ref,
+ reactive,
+ computed,
+ nextTick,
 } from 'vue';
+
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
-import ModalWrapper from '@/components/sharedComponents/modals/ModalWrapper.component.vue';
-import CalendarService from '@/services/calendar.service';
+
+import { CalendarService } from '@/services';
 import {
- convertToSeconds, generateHoursOptions, convertStringHourToNbSeconds, formatTimeZoneToHour,
+ convertToSeconds,
+ generateHoursOptions,
+ convertStringHourToNbSeconds,
+ formatTimeZoneToHour,
 } from '@/helpers';
+
 import { SnpPopinConfigModel } from '@/models';
 import SNP_CONST from '@/const/snp.const';
+
+import ModalWrapper from '@/components/sharedComponents/modals/ModalWrapper.component.vue';
 
 dayjs.extend(isSameOrBefore);
 dayjs.extend(timezone);
 
 export default {
   components: { ModalWrapper },
-  emits: ['submited'],
   props: {
     config: {
       type: SnpPopinConfigModel,
       default: () => new SnpPopinConfigModel(),
     },
   },
+  emits: ['submited'],
   setup(props, { emit }) {
     const radioInputToFocusOn = ref(null);
     const nbPatientInput = ref(null);
@@ -359,6 +499,16 @@ export default {
 
     const todayDate = dayjs().format('YYYY-MM-DD');
 
+    const mappingDays = {
+      Lundi: 'monday',
+      Mardi: 'tuesday',
+      Mercredi: 'wednesday',
+      Jeudi: 'thursday',
+      Vendredi: 'friday',
+      Samedi: 'saturday',
+      Dimanche: 'sunday',
+    };
+
     return {
       todayDate,
       open,
@@ -378,6 +528,7 @@ export default {
       radioInputToFocusOn,
       nbPatientInput,
       startAndEndHourAreTooFarApart,
+      mappingDays,
     };
   },
 };

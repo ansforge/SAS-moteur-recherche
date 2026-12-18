@@ -35,17 +35,6 @@ interface DashboardUserInterface {
   public function sasDashboardUser(array $fields, UserInterface $user): array;
 
   /**
-   * Get list of SOS Medecin association with their PFG.
-   *
-   * @param string[] $siret_list
-   *   List of association siret.
-   *
-   * @return array
-   *   List of SOS Medecin association with their list of PFG data.
-   */
-  public function getSosMedecinAssociations(array $siret_list, UserInterface $user): array;
-
-  /**
    * Result to the entity sas_snp_user_data.
    *
    * @param string $user_id

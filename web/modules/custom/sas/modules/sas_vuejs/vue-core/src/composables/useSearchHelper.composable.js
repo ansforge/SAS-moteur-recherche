@@ -1,4 +1,5 @@
 import { ScheduleFormatModel } from '@/models';
+import { calculateDistance, transformLatLonToCoordinates } from '@/helpers';
 
 export default () => {
   /**
@@ -22,26 +23,13 @@ export default () => {
   }
 
   /**
-   * get fly to animation to target market on click to adresse in the card
-   * @param currentCoords
-   */
-  function getPictoPopUp(currentCoords) {
-    const evt = new CustomEvent('map::askFlyTo', {
-      detail: {
-        coords: currentCoords,
-      },
-    });
-    window.dispatchEvent(evt);
-  }
-
-  /**
    * Check if we show/hide the sas particpation text
    * @param card
    * @param currentUser
    * @returns {string}
    */
   function showSasParticipationText(card, currentUser) {
-    return currentUser.isRegulateurOSNP && card.bs_sas_participation;
+    return currentUser.isRegulator && card.bs_sas_participation;
   }
 
   /**
@@ -71,7 +59,7 @@ export default () => {
    * @returns {boolean}
    */
   function showAdditionalInfo(card, currentUser) {
-    return card.ss_sas_additional_info?.trim().length && (currentUser.isRegulateurOSNP || currentUser.isRegulateurIOA);
+    return card.ss_sas_additional_info?.trim().length && currentUser.isRegulator;
   }
 
   /**
@@ -81,7 +69,7 @@ export default () => {
    * @returns {boolean}
    */
   function showEditorSkills(card, currentUser) {
-    return card.agregSpecialities?.length && (currentUser.isRegulateurOSNP || currentUser.isRegulateurIOA);
+    return card.agregSpecialities?.length && currentUser.isRegulator;
   }
 
   function getScheduleData(horaires = [], timezone = '') {
@@ -92,14 +80,33 @@ export default () => {
     return {};
   }
 
+  /**
+   * Filters out all the cards out of the searching zone
+   * @param {object} geoData
+   * @param {object} geoData.centerPoint
+   * @param {number} geoData.radiusDistance
+   * @param {import('@/types').ICard[]} cards
+   * @returns {import('@/types').ICard[]}
+   */
+  function filterCardsByDistance({ centerPoint, radiusDistance }, cards = []) {
+    return cards.filter((card) => {
+      const cardCoordinates = card.locs_field_geolocalisation_latlon
+      ? transformLatLonToCoordinates(card.locs_field_geolocalisation_latlon)
+      : card;
+
+      const distanceCardToCenter = calculateDistance(centerPoint, cardCoordinates);
+      return (distanceCardToCenter / 1000) <= radiusDistance;
+    });
+  }
+
   return {
     getDistance,
     getDetailsPageUrl,
-    getPictoPopUp,
     showSasParticipationText,
     getSasParticipationText,
     showAdditionalInfo,
     showEditorSkills,
     getScheduleData,
+    filterCardsByDistance,
   };
 };

@@ -2,14 +2,25 @@
   <div class="formation-article">
     <div class="formation-header">
       <div class="container-full">
-        <p class="formation-header-label">Espace de formation</p>
+        <p class="formation-header-label">
+          Espace de formation
+        </p>
 
-        <a href="/formation" class="formation-header-back-home">
-          <i class="sas-icon sas-icon-back" aria-hidden="true" />
+        <a
+          href="/formation"
+          class="formation-header-back-home"
+        >
+          <i
+            class="sas-icon sas-icon-back"
+            aria-hidden="true"
+          />
           Retour à l'accueil
         </a>
 
-        <p v-if="currentRole.roleData.title" class="formation-header-category">
+        <p
+          v-if="currentRole.roleData.title"
+          class="formation-header-category"
+        >
           Vous êtes : {{ currentRole.roleData.title }}
         </p>
       </div>
@@ -24,10 +35,10 @@
           />
 
           <FormationPageContent
-            :currentPageData="currentPageData"
+            :currentPageData
             :themeTitle="currentTheme.themeData.title"
-            :currentAvailablePages="currentAvailablePages"
-            :currentMenuData="currentMenuData"
+            :currentAvailablePages
+            :currentMenuData
           />
 
           <button

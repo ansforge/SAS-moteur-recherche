@@ -33,7 +33,7 @@ final class SnpConstant {
    *
    * @const string sas_ioa
    */
-  const SAS_IOA = 'sas_ioa';
+  const SAS_SU_IOA = 'sas_ioa';
 
   /**
    * DO NOT USE THIS CONSTANT. Use SasUserConstant::SAS_ADMIN_ROLE.
@@ -89,6 +89,16 @@ final class SnpConstant {
    * @const string professionnel_de_sante
    */
   const PROFESSIONNEL_SANTE = 'professionnel_de_sante';
+
+  /**
+   * @const string rpps
+   */
+  const RPPS = 'rpps';
+
+  /**
+   * @const string adeli
+   */
+  const ADELI = 'adeli';
 
   /**
    * Content type id for "Entité géographique" content.

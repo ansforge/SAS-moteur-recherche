@@ -1,8 +1,8 @@
-// eslint-disable-next-line import/prefer-default-export
 import {
   SAS_CONFIGURATION,
   SAS_AGGREGATOR_TOKEN,
-  SAS_DICTIONNARY_FILTRE,
+  SAS_TERRITORIES_FULL,
+  SAS_FILTER_DICTIONARY,
   SAS_TERRITORIES,
   SAS_LRM_SEARCH_TRACKING,
 } from '@/const';
@@ -10,12 +10,12 @@ import { ApiPlugin } from '@/plugins';
 import { cookie } from '@/helpers';
 
 export default class SettingClass {
-  static async getDictionaryFilter() {
+  static async fetchFilterDictionary() {
     try {
-      const res = await ApiPlugin.get(`${SAS_DICTIONNARY_FILTRE}`);
+      const res = await ApiPlugin.get(`${SAS_FILTER_DICTIONARY}`);
       return res.data;
     } catch (e) {
-      console.error('Error fetching getSettings \n', e);
+      console.error('Error fetching filter dictionary\n', e);
       return {};
     }
   }
@@ -25,16 +25,16 @@ export default class SettingClass {
       const result = await ApiPlugin.get(`${SAS_CONFIGURATION}/${settingsParam}`);
       return result?.data?.data;
     } catch (e) {
-      console.error('Error fetching getSettings \n', e);
+      console.error(`Error fetching sas api settings named ${settingsParam}\n`, e);
       return {};
     }
   }
 
   /**
    * It also set the token in a temporary cookie on success
-   * @returns {string} the token
+   * @returns {Promise<string | null>} the token, or null if it fails
    */
-  static async getAggregatorToken() {
+  static async fetchAggregatorToken() {
     try {
       const res = await ApiPlugin.post(SAS_AGGREGATOR_TOKEN);
       const token = res?.data?.data || null;
@@ -42,8 +42,8 @@ export default class SettingClass {
       cookie.setCookie('sas_aggregator_token', token, 55 * 60);
       return token;
     } catch (e) {
-      console.error('Error fetching get aggreg token \n', e);
-      return {};
+      console.error('Error fetching aggregator token\n', e);
+      return null;
     }
   }
 
@@ -71,7 +71,17 @@ export default class SettingClass {
       const result = await ApiPlugin.get(`${SAS_TERRITORIES}`);
       return result?.data?.data;
     } catch (e) {
-      console.error('Error fetching getTerritories \n', e);
+      console.error('Error fetching territories \n', e);
+      return {};
+    }
+  }
+
+  static async getTerritoriesFull() {
+    try {
+      const result = await ApiPlugin.get(`${SAS_TERRITORIES_FULL}`);
+      return result?.data;
+    } catch (e) {
+      console.error('Error fetching territories from Drupal\n', e);
       return {};
     }
   }

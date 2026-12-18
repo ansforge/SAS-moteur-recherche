@@ -3,6 +3,7 @@
 namespace Drupal\sas_user_dashboard\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\sas_user\Service\SasEffectorHelperInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,15 +18,23 @@ class SasUserDashboard extends ControllerBase {
    */
   protected SasEffectorHelperInterface $effectorHelper;
 
+  /**
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected $currentUser;
+
   public function __construct(
-    SasEffectorHelperInterface $effector_helper
+    SasEffectorHelperInterface $effector_helper,
+    AccountProxyInterface $current_user,
   ) {
     $this->effectorHelper = $effector_helper;
+    $this->currentUser = $current_user;
   }
 
   public static function create(ContainerInterface $container) {
     return new static(
-      $container->get('sas_user.effector_helper')
+      $container->get('sas_user.effector_helper'),
+      $container->get('current_user')
     );
   }
 
@@ -37,7 +46,7 @@ class SasUserDashboard extends ControllerBase {
 
     if (
       !empty($userId = $request->get('userId')) &&
-      $userId != $this->effectorHelper->getCurrentUserNationalId()
+      $userId != $this->effectorHelper->getCurrentUserNationalId() && $userId != $this->currentUser->id()
     ) {
       $isOwner = FALSE;
     }

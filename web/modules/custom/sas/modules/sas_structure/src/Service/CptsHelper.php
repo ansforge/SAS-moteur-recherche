@@ -79,7 +79,7 @@ class CptsHelper implements CptsHelperInterface {
     FinessStructureHelperInterface $finessStructureHelper,
     SasSnpUserDataHelper $sasSnpUserDataHelper,
     StructureHelper $structureHelper,
-    CurrentPathStack $current_path
+    CurrentPathStack $current_path,
   ) {
     $this->entityTypeManager = $entityTypeManager;
     $this->sasEffectorHelper = $sasEffectorHelper;
@@ -100,7 +100,7 @@ class CptsHelper implements CptsHelperInterface {
       return [];
     }
 
-    return $structure->getInterventionCityInseeList();
+    return $structure->getInterventionCityInseeList(uo_type_taxonomy_term: StructureConstant::TAXONOMY_TERM_UO_TYPE_SNP);
   }
 
   /**
@@ -115,7 +115,7 @@ class CptsHelper implements CptsHelperInterface {
     }
 
     $phones = [];
-    $care_deals = $structure->getCareDeals();
+    $care_deals = $structure->getCareDeals(uo_type_taxonomy_term: StructureConstant::TAXONOMY_TERM_UO_TYPE_SNP);
     if (!empty($care_deals)) {
       foreach ($care_deals as $care_deal) {
         if ($care_deal instanceof CareDealsSas) {
@@ -136,7 +136,7 @@ class CptsHelper implements CptsHelperInterface {
     foreach ($finessNumbers as $finessNumber) {
       // Get the CPTS from its FINESS number.
       $cptsNode = $this->finessStructureHelper
-        ->getStructureByFiness($finessNumber, StructureConstant::CONTENT_TYPE_HEALTH_INSTITUTION);
+        ->getStructureByFiness($finessNumber, [StructureConstant::CONTENT_TYPE_HEALTH_INSTITUTION]);
 
       if (NULL === $cptsNode) {
         continue;

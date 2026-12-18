@@ -2,6 +2,7 @@
 
 namespace Drupal\sas_user\Service;
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountProxy;
 use Drupal\user\UserInterface;
 
@@ -119,6 +120,17 @@ interface SasEffectorHelperInterface {
   public function getRppsAdeliInUserId(string $uid): string;
 
   /**
+   * Get Drupal Account by the national ID (RPPS/ADELI).
+   *
+   * @param $id_nat
+   *   National ID.
+   *
+   * @return \Drupal\user\UserInterface|null
+   *   Drupal's user account if one exist, NULL else.
+   */
+  public function getUserByNationalId($id_nat): ?UserInterface;
+
+  /**
    * Check if adeli/rpps is already use by sas_snp_user_data.
    *
    * @param string $rpps_adeli_num
@@ -150,9 +162,18 @@ interface SasEffectorHelperInterface {
    * @param mixed $user_id
    *   The user ID.
    *
-   * @return mixed
-   *   Returns the corresponding node representing the PS sheet if found
+   * @return \Drupal\Core\Entity\EntityInterface|null
+   *   Returns the corresponding node representing the PS sheet if found.
    */
-  public function getProfessionalSheetByUserId(mixed $user_id);
+  public function getProfessionalSheetByUserId(mixed $user_id): ?EntityInterface;
+
+  /**
+   * Check if the idNat is a valide rpps or adeli number.
+   *
+   * @param mixed $idNat
+   *
+   * @return mixed
+   */
+  public function isValidIdNat(mixed $idNat);
 
 }

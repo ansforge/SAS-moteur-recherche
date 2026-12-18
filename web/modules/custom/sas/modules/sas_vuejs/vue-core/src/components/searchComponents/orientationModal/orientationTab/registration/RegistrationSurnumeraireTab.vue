@@ -1,16 +1,36 @@
 <template>
   <div class="hours-date">
-    <label for="time" class="bold_700"> Date :</label>
+    <label
+      for="surnumeraireDate"
+      class="bold_700"
+    >
+      Date :
+    </label>
+
     <input
+      id="surnumeraireDate"
+      ref="inputDate"
+      v-model="selectedDate"
       class="hours-date-input"
       type="date"
       :min="todayDate"
-      v-model="selectedDate"
-      ref="inputDate"
-      @blur="checkDateValidity()"
+      data-cy="date-input"
+      @blur="checkDateValidity"
     >
-    <label for="time" class="bold_700"> à :</label>
-    <select id="time" v-model="selectedTime" :disabled="(!selectedDate || displayError)">
+
+    <label
+      for="time"
+      class="bold_700"
+    >
+      à :
+    </label>
+
+    <select
+      id="time"
+      v-model="selectedTime"
+      :disabled="(!selectedDate || displayError)"
+      data-cy="time-selector"
+    >
       <template v-if="selectedDate">
         <option
           v-for="(minute) in hoursDateSurnumeraire"
@@ -23,19 +43,32 @@
     </select>
   </div>
 
-  <Notification v-if="displayError" status="error">
+  <Notification
+    v-if="displayError"
+    status="error"
+  >
     Il n'est pas possible de saisir/sélectionner une date/heure dans le passé.
   </Notification>
 
+  <p class="orientation-confirmation-txt">
+    En enregistrant l'orientation vers ce professionnel de santé, je confirme l'avoir contacté par téléphone et avoir obtenu son accord
+  </p>
+
   <div class="wrapper-btn-actions">
-    <button type="button" class="btn-highlight-outline btn-cancel js-btn-cancel" @click="$emit('close')">
+    <button
+      type="button"
+      class="btn-highlight-outline btn-cancel js-btn-cancel"
+      @click="$emit('close')"
+    >
       Annuler
     </button>
+
     <button
       type="submit"
       class="btn-hightlight-outline form-submit"
-      @click="save"
+      data-cy="save-button"
       :disabled="(!selectedTime || !selectedDate || displayError)"
+      @click="save"
     >
       Enregistrer
     </button>
@@ -52,7 +85,6 @@ dayjs.locale('fr');
 
 export default {
   name: 'RegistrationSurnumeraireTab',
-  emits: ['registrationUpdated', 'close'],
   components: { Notification },
   props: {
     date: {
@@ -64,6 +96,7 @@ export default {
       default: false,
     },
   },
+  emits: ['registrationUpdated', 'close'],
   setup(props, { emit }) {
     const displayError = ref(false);
     const inputDate = ref(null);
@@ -127,7 +160,7 @@ export default {
           .set('date', day)
           .set('hour', hour)
           .set('minute', minute);
-        emit('registrationUpdated', completeDate);
+        emit('registrationUpdated', { surnumeraireDate: completeDate });
       } else {
         displayError.value = true;
       }

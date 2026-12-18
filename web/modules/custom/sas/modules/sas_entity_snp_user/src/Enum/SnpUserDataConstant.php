@@ -69,4 +69,10 @@ final class SnpUserDataConstant {
     ];
   }
 
+  const SETTINGS_RESET_EMAIL_BODY = "Bonjour %s %s,
+
+Votre demande de participation via l'association %s a été rejetée par le Gestionnaire de Structure.
+
+Cordialement,";
+  
 }

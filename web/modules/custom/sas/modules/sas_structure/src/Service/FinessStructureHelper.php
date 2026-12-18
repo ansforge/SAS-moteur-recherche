@@ -37,7 +37,7 @@ class FinessStructureHelper implements FinessStructureHelperInterface {
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     Connection $database,
-    StructureHelperInterface $structure_helper
+    StructureHelperInterface $structure_helper,
   ) {
     $this->entityTypeManager = $entityTypeManager;
     $this->database = $database;
@@ -117,7 +117,7 @@ class FinessStructureHelper implements FinessStructureHelperInterface {
    */
   public function getStructureByFiness(
     string $num_finess,
-    string $structure_content_type = NULL
+    array $structure_content_type = NULL,
   ): ?EntityInterface {
 
     try {
@@ -132,7 +132,7 @@ class FinessStructureHelper implements FinessStructureHelperInterface {
       ->range(0, 1);
 
     if (!empty($structure_content_type)) {
-      $query->condition('type', $structure_content_type);
+      $query->condition('type', $structure_content_type, 'IN');
     }
 
     $nids = $query->execute();
@@ -142,6 +142,26 @@ class FinessStructureHelper implements FinessStructureHelperInterface {
     }
 
     return NULL;
+  }
+
+  public function isValidStructureType(string $finess, string $structure_type): bool {
+    $structure_content_types = match ($structure_type) {
+      StructureConstant::STRUCTURE_TYPE_CDS => StructureConstant::STRUCTURE_CDS_CONTENT_TYPES,
+      StructureConstant::STRUCTURE_TYPE_MSP => StructureConstant::STRUCTURE_MSP_CONTENT_TYPES,
+      StructureConstant::STRUCTURE_TYPE_CPTS => [StructureConstant::CONTENT_TYPE_HEALTH_INSTITUTION],
+    };
+    $structure_node = $this->getStructureByFiness($finess, $structure_content_types);
+
+    if (NULL === $structure_node) {
+      return FALSE;
+    }
+
+    return match($structure_type) {
+      StructureConstant::STRUCTURE_TYPE_CDS => $this->structureHelper->isCds($structure_node),
+      StructureConstant::STRUCTURE_TYPE_MSP => $this->structureHelper->isMsp($structure_node),
+      StructureConstant::STRUCTURE_TYPE_CPTS => $this->structureHelper->isCpts($structure_node),
+      default => FALSE,
+    };
   }
 
 }

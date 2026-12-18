@@ -25,6 +25,9 @@ class JsonApiTerritoryController extends ControllerBase {
     $territories = [];
     if (!empty($terms)) {
       foreach ($terms as $term) {
+        if ($term->getName() == '102') {
+          continue;
+        }
         $territories[] = [
           'name' => $term->getName(),
           'drupalId' => $term->id(),

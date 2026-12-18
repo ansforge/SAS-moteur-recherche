@@ -12,13 +12,13 @@ class UpdateSnpTimezoneBatch {
    *
    * @param array $chunk
    *   Array of schedule ids and node ids.
-   * @param array|\DrushBatchContext $context
+   * @param array $context
    *   Standard batch context.
    *
    * @SuppressWarnings(PHPMD.MissingImport)
    * @SuppressWarnings(PHPMD.UnusedFormalParameter)
    */
-  public static function updateSnpSlots(array $chunk, array|\DrushBatchContext &$context) {
+  public static function updateSnpSlots(array $chunk, array &$context) {
     $node_ids = array_column($chunk, 'node_id');
 
     try {

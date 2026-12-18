@@ -3,6 +3,7 @@
 namespace Drupal\sas_user\Form;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\sas_user\Enum\SasUserConstants;
 use Drupal\user\ProfileForm;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -116,6 +117,11 @@ class SasProfileForm extends ProfileForm {
       $form['account'][$key]['#access'] = FALSE;
     }
 
+    $roles = $this->currentUser()->getRoles();
+    if (in_array(SasUserConstants::SAS_ADMIN_ROLE, $roles)) {
+      $form['account']['status']['#access'] = TRUE;
+    }
+
     $form['account']['mail']['#description'] = $this->t(
     // phpcs:ignore
       "Une adresse électronique valide. Le système enverra tous les courriels à cette adresse. L'adresse électronique ne sera pas rendue publique et ne sera utilisée que pour la réinitialisation du mot de passe." //NOSONAR
@@ -187,6 +193,7 @@ class SasProfileForm extends ProfileForm {
 
     $territoires = $this->compileTerritoires($form_state);
     $form_state->setValue('field_sas_territoire', $territoires);
+    $this->clearFieldsByRole($form_state);
     parent::submitForm($form, $form_state);
   }
 

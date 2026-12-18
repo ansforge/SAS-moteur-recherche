@@ -1,5 +1,8 @@
 <template>
-  <div class="skeleton-box" :style="`height:${height}; width: ${width}; margin-bottom: ${bottom}; ${customStyle}`" />
+  <div
+    class="skeleton-box"
+    :style="`height:${height}; width: ${width}; margin-bottom: ${bottom}; ${customStyle}`"
+  />
 </template>
 
 <script>
@@ -25,9 +28,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-  .skeleton-box {
-    display: block;
-  }
-</style>
