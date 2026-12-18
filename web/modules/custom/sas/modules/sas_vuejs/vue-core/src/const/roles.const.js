@@ -1,5 +1,4 @@
-// eslint-disable-next-line import/prefer-default-export
-export default {
+export const ROLES = {
   GESTIONNAIRE_DE_COMPTES: {
     value: 'sas_gestionnaire_de_comptes',
     label: 'SAS - Gestionnaire de comptes',
@@ -14,7 +13,7 @@ export default {
   },
   IOA: {
     value: 'sas_ioa',
-    label: 'SAS - IOA',
+    label: 'SU - (IOA ou Agent d\'accueil)',
   },
   EFFECTEUR: {
     value: 'sas_effecteur',
@@ -27,5 +26,9 @@ export default {
   DELEGATAIRE: {
     value: 'sas_delegataire',
     label: 'SAS - Délégataire',
+  },
+  TEST_EDITEUR_LRM: {
+    value: 'sas_test_editeur_lrm',
+    label: 'SAS - Test-Editeur LRM',
   },
 };

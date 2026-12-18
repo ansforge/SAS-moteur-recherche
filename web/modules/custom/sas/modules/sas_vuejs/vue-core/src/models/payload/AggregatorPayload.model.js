@@ -8,7 +8,6 @@ export default class AggregatorPayload {
     this.practitionerCards = [];
   }
 
-  /* eslint-disable no-underscore-dangle */
   /**
    * @param {String} zone
    */
@@ -36,5 +35,4 @@ export default class AggregatorPayload {
   set _practitionerCards(practioners = []) {
     this.practitionerCards = practioners?.map((ps) => new AggregatorPractitioner(ps)) ?? [];
   }
-  /* eslint-enable no-underscore-dangle */
 }

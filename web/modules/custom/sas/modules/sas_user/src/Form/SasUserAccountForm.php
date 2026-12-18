@@ -42,7 +42,7 @@ class SasUserAccountForm extends UserAccountForm {
     Renderer $renderer,
     PrivacyPolicyNotice $policyNotice,
     SasCoreService $sasCoreService,
-    SasAccountFormsHelper $sasAccountFormsHelper
+    SasAccountFormsHelper $sasAccountFormsHelper,
   ) {
     parent::__construct(
       moduleHandler: $moduleHandler,

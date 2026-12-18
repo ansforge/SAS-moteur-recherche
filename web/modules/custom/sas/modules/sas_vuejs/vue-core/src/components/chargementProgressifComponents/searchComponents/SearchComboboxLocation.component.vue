@@ -4,6 +4,7 @@
       ref="comboboxNode"
       v-model="input"
       class="input-where"
+      data-cy="location-text-field"
       placeholder="Renseigner une adresse"
 
       type="text"
@@ -18,13 +19,13 @@
       @keyup.enter="confirmInput"
       @focus="displayList"
       @focusout="hideList"
-    />
+    >
 
     <button
       v-if="input && input.length"
       type="button"
       class="clear-search clear-main-search"
-      @click="clearInput"
+      @click="reset"
     >
       <span class="sr-only">Vider le champ "Renseigner une adresse"</span>
       <i class="icon icon-close-circle-solid" />
@@ -65,30 +66,30 @@
 <script>
 import { onMounted } from 'vue';
 import { routeHelper } from '@/helpers';
-import { useLrmData } from '@/stores';
+import { useGeolocationData } from '@/stores';
 import Listbox from '@/components/chargementProgressifComponents/Listbox.component.vue';
 import { useCombobox } from '@/composables';
 import { GeolocationService } from '@/services';
 
 export default {
   name: 'SearchComboboxLocation',
+  components: {
+    Listbox,
+  },
   props: {
     source: {
       type: String,
       default: 'homepage',
     },
   },
-  components: {
-    Listbox,
-  },
   emits: ['confirmed-input'],
   setup(props, { emit }) {
     const combobox = useCombobox({ emit, inputHandler });
-    const lrmDataStore = useLrmData();
+    const geolocationStore = useGeolocationData();
 
     onMounted(() => {
       if (props.source === 'header') {
-        combobox.input.value = lrmDataStore.address || routeHelper.getUrlParam('loc');
+        combobox.input.value = geolocationStore.fullAddress || routeHelper.getUrlParam('loc');
       }
     });
 

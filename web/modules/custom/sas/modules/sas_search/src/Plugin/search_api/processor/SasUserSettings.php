@@ -11,6 +11,7 @@ use Drupal\sas_directory_pages\Entity\ProfessionnelDeSanteSas;
 use Drupal\sas_entity_snp_user\Enum\SnpUserDataConstant;
 use Drupal\sas_entity_snp_user\Service\SasSnpUserDataHelperInterface;
 use Drupal\sas_structure\Enum\StructureConstant;
+use Drupal\sas_structure\Service\CptsHelper;
 use Drupal\sas_structure\Service\FinessStructureHelperInterface;
 use Drupal\sas_structure\Service\SosMedecinHelperInterface;
 use Drupal\sas_structure\Service\StructureHelperInterface;
@@ -77,6 +78,11 @@ class SasUserSettings extends SasProcessorBase {
   protected FinessStructureHelperInterface $finessStructureHelper;
 
   /**
+   * @var \Drupal\sas_structure\Service\CptsHelper
+   */
+  protected CptsHelper $cptsHelper;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
@@ -88,6 +94,7 @@ class SasUserSettings extends SasProcessorBase {
     $processor->structureSettingsHelper = $container->get('sas_structure.settings_helper');
     $processor->sosMedecinHelper = $container->get('sas_structure.sos_medecin');
     $processor->finessStructureHelper = $container->get('sas_structure.finess_structure_helper');
+    $processor->cptsHelper = $container->get('sas_structure.cpts_helper');
     return $processor;
   }
 
@@ -164,6 +171,23 @@ class SasUserSettings extends SasProcessorBase {
         'is_list' => FALSE,
         'processor_id' => $this->getPluginId(),
       ]);
+
+      $properties['sas_settings_update'] = new ProcessorProperty([
+        'label' => $this->t('SAS - Settings updated'),
+        'description' => $this->t('Entity update settings'),
+        'type' => 'integer',
+        'is_list' => FALSE,
+        'processor_id' => $this->getPluginId(),
+      ]);
+
+      $properties['sas_practitioner_structure_id'] = new ProcessorProperty([
+        'label' => $this->t('SAS - practitioner structure idS'),
+        'description' => $this->t('Property solr to store siret or finess.'),
+        'type' => 'string',
+        'sanitized' => TRUE,
+        'is_list' => FALSE,
+        'processor_id' => $this->getPluginId(),
+      ]);
       // END-NOSCAN.
     }
     return $properties;
@@ -211,6 +235,8 @@ class SasUserSettings extends SasProcessorBase {
     $field_cpts_phone = $this->getField($fields, 'sas_cpts_phone');
     $field_participation = $this->getField($fields, 'sas_participation');
     $field_participation_via = $this->getField($fields, 'sas_participation_via');
+    $field_settings_updated = $this->getField($fields, 'sas_settings_update');
+    $field_practitioner_structure_id = $this->getField($fields, 'sas_practitioner_structure_id');
 
     $overbooking_status = $participation = FALSE;
     $cpts = [];
@@ -240,6 +266,11 @@ class SasUserSettings extends SasProcessorBase {
           $cpts = $this->getCptsData($entity, $data);
         }
 
+        // If participation via MSP, get MSP data.
+        if ($data['participation_sas_via'][0]['value'] == SnpUserDataConstant::SAS_PARTICIPATION_MY_MSP) {
+          $msp = $this->getMspData($entity, $data);
+        }
+
         $participation = (bool) $data['participation_sas'][0]['value'] ?? FALSE;
       }
 
@@ -247,6 +278,21 @@ class SasUserSettings extends SasProcessorBase {
       if (isset($data['forfait_reo_enabled'])) {
         $emergency_reo_status = $data['forfait_reo_enabled'][0]['value'];
         $field_emergency_reo->addValue($emergency_reo_status);
+      }
+
+      if (isset($data['settings_updated'])) {
+        $settings_updated = $data['settings_updated'][0]['value'];
+        $field_settings_updated->addValue($settings_updated);
+      }
+
+      if (!empty($data['siret'])) {
+        $siret = $data['siret'][0]['value'];
+        $field_practitioner_structure_id->addValue($siret);
+      }
+
+      if (!empty($data['structure_finess'])) {
+        $structure_finess = $data['structure_finess'][0]['value'];
+        $field_practitioner_structure_id->addValue($structure_finess);
       }
 
       $finess = $entity->hasField('field_identifiant_str_finess') &&
@@ -257,10 +303,8 @@ class SasUserSettings extends SasProcessorBase {
         $node = $this->getContentByFiness($finess);
 
         if ($node && \Drupal::service('sas_structure.helper')->isCds($node)) {
-
           $overbooking_status = FALSE;
           $participation = FALSE;
-
         }
       }
 
@@ -270,8 +314,8 @@ class SasUserSettings extends SasProcessorBase {
       // Set values to solr document fields.
       $field_sas_overbooking->addValue($overbooking_status);
       $field_editor_disabled->addValue($editor_disable);
-      $field_cpts_finess->addValue($cpts['finess'] ?? NULL);
-      $field_cpts_label->addValue($cpts['label'] ?? NULL);
+      $field_cpts_finess->addValue($cpts['finess'] ?? $msp['finess'] ?? NULL);
+      $field_cpts_label->addValue($cpts['label'] ?? $msp['label'] ?? NULL);
       if (!empty($cpts['phone'])) {
         foreach ($cpts['phone'] as $phone) {
           $field_cpts_phone->addValue($phone);
@@ -295,8 +339,9 @@ class SasUserSettings extends SasProcessorBase {
     $fields = $item->getFields();
     $field_sas_overbooking = $this->getField($fields, 'sas_overbooking');
     $field_participation = $this->getField($fields, 'sas_participation');
-    $structure_settings = [];
+    $field_settings_updated = $this->getField($fields, 'sas_settings_update');
     $overbooking_status = FALSE;
+    $settings_updated = NULL;
 
     // For "Classic" structure identified by finess.
     $finess = $entity->hasField('field_identifiant_finess') &&
@@ -311,8 +356,8 @@ class SasUserSettings extends SasProcessorBase {
           'participation_sas_via' => SnpUserDataConstant::SAS_PARTICIPATION_MY_MSP,
           'structure_finess' => $finess,
         ]);
-
         $overbooking_status = !empty($structure_settings['participation_sas'][0]['value']);
+        $settings_updated = $structure_settings['updated'][0]['value'] ?? NULL;
       }
 
       if ($this->structureHelper->isCds($entity)) {
@@ -320,8 +365,8 @@ class SasUserSettings extends SasProcessorBase {
           'sas_participation' => TRUE,
           'structure_id' => $finess,
         ]);
-
         $overbooking_status = !empty($structure_settings['sas_participation'][0]['value']);
+        $settings_updated = $structure_settings['updated'][0]['value'] ?? NULL;
       }
     }
 
@@ -336,6 +381,7 @@ class SasUserSettings extends SasProcessorBase {
       ]);
 
       $overbooking_status = !empty($structure_settings['sas_participation'][0]['value']);
+      $settings_updated = $structure_settings['updated'][0]['value'] ?? NULL;
     }
 
     // Today for structure, participation to sas is always the same as overbooking.
@@ -343,6 +389,8 @@ class SasUserSettings extends SasProcessorBase {
 
     $field_sas_overbooking->addValue($overbooking_status);
     $field_participation->addValue($participation);
+    $field_settings_updated->addValue($settings_updated);
+
   }
 
   /**
@@ -389,16 +437,34 @@ class SasUserSettings extends SasProcessorBase {
 
       if (!empty($data['cpts_locations'][0]['value']) && in_array($rpps, $data['cpts_locations'][0]['value'])) {
         $cpts['finess'] = $finess;
-        $structure = $this->finessStructureHelper->getStructureByFiness($finess, StructureConstant::CONTENT_TYPE_HEALTH_INSTITUTION);
+        $structure = $this->finessStructureHelper->getStructureByFiness($finess, [StructureConstant::CONTENT_TYPE_HEALTH_INSTITUTION]);
 
         if ($structure instanceof HealthInstitutionSas && $this->structureHelper->isCpts($structure)) {
           $cpts['label'] = $structure->getTitle() ?? NULL;
-          $cpts['phone'] = $structure->getFreeAccessPhones() ?? NULL;
+          $cpts['phone'] = $this->cptsHelper->getCptsCareDealPhones($structure) ?? NULL;
         }
       }
     }
 
     return $cpts;
+  }
+
+  private function getMspData(NodeInterface $entity, array $data) {
+    $msp = [];
+    $finess = $data['structure_finess'][0]['value'] ?? NULL;
+
+    if (!empty($finess) &&
+      $entity->hasField('field_identifiant_active_rpps') &&
+      !$entity->get('field_identifiant_active_rpps')->isEmpty()
+    ) {
+      $structure = $this->finessStructureHelper->getStructureByFiness($finess, StructureConstant::STRUCTURE_MSP_CONTENT_TYPES);
+      if ($structure != NULL && $this->structureHelper->isMsp($structure)) {
+        $msp['finess'] = $finess;
+        $msp['label'] = $structure->getTitle() ?? NULL;
+      }
+    }
+
+    return $msp;
   }
 
 }

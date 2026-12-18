@@ -41,40 +41,6 @@
               {% endfor %}
             </ul>
           {% endif %}
-          {% if sos_medecin_assos %}
-            <div class="sos-medecin-associations">
-              {% for association in sos_medecin_assos %}
-                <div class="association">
-                  <div class="association-name">
-                    <h3 class="title-sub-section">{{ association.name }}</h3>
-                    <div>{{ association.settings_link }}</div>
-                  </div>
-                  <ul class="resetul">
-                    {% for pfg in association.pfg_list %}
-                      <li>
-                        <div class="card-address">
-                          <div class="card-header">
-                            <p class="address-label">{{ 'Adresse'|t }} : <span class="index">{{ loop.index }}</span></p>
-                            <p class="address-name">{{ pfg.title }}</p>
-                            <p class="address">{{ pfg.address }}</p>
-                          </div>
-                          <div class="card-body">
-                            <p class="title-body">{{ 'Horaires de consultation'|t }}</p>
-                            <p class="info">{{ 'Editer pour déclarer ou modifier vos créneaux disponibles'|t }}</p>
-                            <div class="link-cnam">
-                              {% if pfg.link_availability_page %}
-                                {{ pfg.link_availability_page }}
-                              {% endif %}
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                </div>
-              {% endfor %}
-            </div>
-          {% endif %}
         </div>
         {% if cpts_list %}
           <div class="wrapper-cpts">

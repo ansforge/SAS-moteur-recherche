@@ -27,6 +27,16 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.sas-icon-directions_walk {
+  &:before {
+    content: $sas-icon-directions_walk;
+  }
+}
+.sas-icon-directions_car {
+  &:before {
+    content: $sas-icon-directions_car;
+  }
+}
 .sas-icon-calendar-input {
   &:before {
     content: $sas-icon-calendar-input;
@@ -79,7 +89,7 @@
 }
 .sas-icon-search {
   &:before {
-    content: $sas-icon-search; 
+    content: $sas-icon-search;
   }
 }
 .sas-icon-info-circle {

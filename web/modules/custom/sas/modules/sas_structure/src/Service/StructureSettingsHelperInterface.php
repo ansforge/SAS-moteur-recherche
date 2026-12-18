@@ -40,19 +40,6 @@ interface StructureSettingsHelperInterface {
    *   User account.
    *
    * @return array|null
-   *   Render array of link or null.
-   */
-  public function getSosMedecinAssociationSettingsLink(string $siret, UserInterface $user): ?array;
-
-  /**
-   * Get link to SOS Médecin association setting edition form.
-   *
-   * @param string $siret
-   *   Siret of SOS Médecin association.
-   * @param \Drupal\user\UserInterface $user
-   *   User account.
-   *
-   * @return array|null
    *   Render string of link or null.
    */
   public function getSosMedecinSettingsUrl(string $siret, UserInterface $user): ?string;
@@ -67,16 +54,5 @@ interface StructureSettingsHelperInterface {
    *   True if user can update settings, false else.
    */
   public function checkSettingsUpdateAccess(NodeInterface $structure_node): bool;
-
-  /**
-   * Check if current user can update SOS Medecin association settings.
-   *
-   * @param string $siret
-   *   Siret of SOS Medecin association.
-   *
-   * @return bool
-   *   True if user can update settings, false else.
-   */
-  public function checkSosMedecinSettingsUpdateAccess(string $siret): bool;
 
 }

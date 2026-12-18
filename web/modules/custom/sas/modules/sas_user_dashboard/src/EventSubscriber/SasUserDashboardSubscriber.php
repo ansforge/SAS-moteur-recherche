@@ -2,12 +2,14 @@
 
 namespace Drupal\sas_user_dashboard\EventSubscriber;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Path\PathMatcherInterface;
 use Drupal\Core\Routing\CurrentRouteMatch;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\sas_core\SasCoreServiceInterface;
 use Drupal\sas_keycloak\Service\SasKeycloakPscUserInterface;
+use Drupal\sas_structure\Enum\StructureConstant;
 use Drupal\sas_user\Enum\SasUserConstants;
 use Drupal\sas_user\Service\SasEffectorHelperInterface;
 use Drupal\sas_user_settings\Service\SasUserSettingsHelperInterface;
@@ -70,15 +72,25 @@ class SasUserDashboardSubscriber implements EventSubscriberInterface {
   protected SasEffectorHelperInterface $sasEffectorHelper;
 
   /**
+   * The entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected EntityTypeManagerInterface $entityTypeManager;
+
+  /**
    * Constructor SubscribedEvents.
    */
-  public function __construct(SasCoreServiceInterface $sasCoreService,
-                              AccountProxyInterface $accountProxy,
-                              CurrentRouteMatch $routeMatch,
-                              PathMatcherInterface $pathMatcher,
-                              SasKeycloakPscUserInterface $psc_user,
-                              SasEffectorHelperInterface $sasEffectorHelper,
-                              SasUserSettingsHelperInterface $sasUserSettingsHelper) {
+  public function __construct(
+    SasCoreServiceInterface $sasCoreService,
+    AccountProxyInterface $accountProxy,
+    CurrentRouteMatch $routeMatch,
+    PathMatcherInterface $pathMatcher,
+    SasKeycloakPscUserInterface $psc_user,
+    SasEffectorHelperInterface $sasEffectorHelper,
+    SasUserSettingsHelperInterface $sasUserSettingsHelper,
+    EntityTypeManagerInterface $entityTypeManager,
+  ) {
     $this->sasCoreService = $sasCoreService;
     $this->accountProxy = $accountProxy;
     $this->routeMatch = $routeMatch;
@@ -86,6 +98,7 @@ class SasUserDashboardSubscriber implements EventSubscriberInterface {
     $this->pscUser = $psc_user;
     $this->sasEffectorHelper = $sasEffectorHelper;
     $this->sasUserSettingsHelper = $sasUserSettingsHelper;
+    $this->entityTypeManager = $entityTypeManager;
   }
 
   public static function getSubscribedEvents() {
@@ -100,16 +113,6 @@ class SasUserDashboardSubscriber implements EventSubscriberInterface {
       return;
     }
 
-    $rpps_adeli = in_array(SasUserConstants::SAS_EFFECTOR_ROLE, $this->accountProxy->getRoles())
-      ? $this->sasEffectorHelper->getRppsAdeliInUserId($this->accountProxy->id())
-      : $this->accountProxy->id();
-    $user_id = $this->pscUser->isValid() ? $this->pscUser->getCurrentUser()->get('id') : $rpps_adeli;
-
-    // Skip redirection if user don't have CGU. User will be redirected to CGU page.
-    if (empty($this->sasUserSettingsHelper->getUserCgu($user_id))) {
-      return;
-    }
-
     if ($this->pathMatcher->isFrontPage() &&
       ($this->accountProxy->isAuthenticated() || $this->pscUser->isValid()) &&
       empty(array_intersect($this->accountProxy->getRoles(), [
@@ -117,7 +120,7 @@ class SasUserDashboardSubscriber implements EventSubscriberInterface {
         SasUserConstants::SAS_ADMIN_NAT_ROLE,
         SasUserConstants::SAS_ACCOUNT_MANAGER_ROLE,
         SasUserConstants::SAS_REGULATOR_OSNP_ROLE,
-        SasUserConstants::SAS_IOA_ROLE,
+        SasUserConstants::SAS_SU_IOA_ROLE,
         SasUserConstants::SAS_TEST_EDITEUR_LRM,
       ]))) {
 
@@ -132,20 +135,25 @@ class SasUserDashboardSubscriber implements EventSubscriberInterface {
    */
   public function redirectEventResponse() {
     $redirect = Url::fromRoute('<front>')->toString();
+    $user_storage = $this->entityTypeManager->getStorage('user')
+      ->load($this->accountProxy->id());
 
     if (in_array(SasUserConstants::SAS_DELEGATE_ROLE, $this->accountProxy->getRoles())) {
       $redirect = Url::fromRoute('sas_user_dashboard.delegataire',
         ['user' => $this->accountProxy->id()])->toString();
     }
 
-    if (in_array(SasUserConstants::SAS_STRUCT_MANAGER_ROLE, $this->accountProxy->getRoles())) {
+    if (in_array(SasUserConstants::SAS_STRUCT_MANAGER_ROLE, $this->accountProxy->getRoles())
+    && $user_storage->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->isEmpty()
+    ) {
       $redirect = Url::fromRoute('sas_user_dashboard.gestionnaire_de_structure',
         ['user' => $this->accountProxy->id()])->toString();
     }
 
-    if (
-      in_array(SasUserConstants::SAS_EFFECTOR_ROLE, $this->accountProxy->getRoles()) ||
-      $this->pscUser->isValid()
+    if (in_array(SasUserConstants::SAS_EFFECTOR_ROLE, $this->accountProxy->getRoles()) ||
+      $this->pscUser->isValid() || (
+        in_array(SasUserConstants::SAS_STRUCT_MANAGER_ROLE, $this->accountProxy->getRoles())
+        && !$user_storage->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->isEmpty())
     ) {
       $redirect = Url::fromRoute('sas_user_dashboard.root')->toString();
     }

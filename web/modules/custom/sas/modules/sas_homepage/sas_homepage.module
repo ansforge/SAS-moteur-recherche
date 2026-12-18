@@ -5,11 +5,11 @@
  * Contains sas_user.module.
  */
 
-use Drupal\block\Entity\Block;
 use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\block\Entity\Block;
 use Drupal\sas_snp\Enum\SnpConstant;
 use Drupal\user\Entity\Role;
 
@@ -74,7 +74,7 @@ function sas_homepage_preprocess_page(&$variables) {
           SnpConstant::SAS_ADMINISTRATEUR_NATIONAL => SnpConstant::SAS_ADMINISTRATEUR,
           SnpConstant::SAS_GESTIONNAIRE_DE_COMPTES => SnpConstant::SAS_ADMINISTRATEUR,
           SnpConstant::SAS_REGULATEUR_OSNP => SnpConstant::SAS_REGULATEUR_OSNP,
-          SnpConstant::SAS_IOA => SnpConstant::SAS_REGULATEUR_OSNP,
+          SnpConstant::SAS_SU_IOA => SnpConstant::SAS_REGULATEUR_OSNP,
           SnpConstant::SAS_DELEGATAIRE => SnpConstant::SAS_DELEGATAIRE,
           SnpConstant::SAS_EFFECTEUR => SnpConstant::SAS_EFFECTEUR,
           SnpConstant::SAS_GESTIONNAIRE_STRUCTURE => SnpConstant::SAS_GESTIONNAIRE_STRUCTURE,

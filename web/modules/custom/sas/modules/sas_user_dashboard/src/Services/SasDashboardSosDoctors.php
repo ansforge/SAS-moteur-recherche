@@ -43,7 +43,7 @@ final class SasDashboardSosDoctors {
     SnpContentHelperInterface $snp_content_helper,
     StructureSettingsHelperInterface $structure_settings_helper,
     SosMedecinHelperInterface $sos_medecin_helper,
-    SosDoctorsIsInterfacedHelper $sosDoctorsIsInterfacedHelper
+    SosDoctorsIsInterfacedHelper $sosDoctorsIsInterfacedHelper,
   ) {
     $this->snpContentHelper = $snp_content_helper;
     $this->structureSettingsHelper = $structure_settings_helper;
@@ -75,8 +75,12 @@ final class SasDashboardSosDoctors {
             'address' => $pfg_content->get('field_address')
               ->first()
               ->getValue()['full_address'],
-            'telephone' => $pfg_content->get('field_telephone_fixe')->first()->getValue()['value'],
+            'telephone' => !$pfg_content->get('field_telephone_fixe')->isEmpty() ?
+            $pfg_content->get('field_telephone_fixe')->first()->getValue()['value'] : 'Le téléphone n\'est pas renseigné',
             'linkAvailabilityPage' => $this->snpContentHelper->getSnpContentUrl($pfg_content),
+            'sheet_nid' => $pfg_content->id(),
+            'latitude' => $pfg_content->get('field_geolocalisation')->first()?->getValue()['lat'],
+            'longitude' => $pfg_content->get('field_geolocalisation')->first()?->getValue()['lon'],
           ];
         }
 

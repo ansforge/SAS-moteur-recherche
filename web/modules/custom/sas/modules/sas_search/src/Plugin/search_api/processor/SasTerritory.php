@@ -67,6 +67,16 @@ class SasTerritory extends SasProcessorBase {
         'sanitized' => TRUE,
         'processor_id' => $this->getPluginId(),
       ]);
+
+      // Territory guids.
+      $properties['sas_territory_guids'] = new ProcessorProperty([
+        'label' => $this->t('SAS - Territory term GUIDs'),
+        'description' => $this->t('Territory GUIDs of the entity'),
+        'type' => 'string',
+        'is_list' => TRUE,
+        'sanitized' => TRUE,
+        'processor_id' => $this->getPluginId(),
+      ]);
     }
 
     return $properties;
@@ -99,11 +109,18 @@ class SasTerritory extends SasProcessorBase {
     $fields_sas_territory_labels = $this->getFieldsHelper()
       ->filterForPropertyPath($fields, NULL, 'sas_territory_labels');
     $fields_sas_territory_labels = reset($fields_sas_territory_labels);
+    $fields_sas_territory_guids = $this->getFieldsHelper()
+      ->filterForPropertyPath($fields, NULL, 'sas_territory_guids');
+    $fields_sas_territory_guids = reset($fields_sas_territory_guids);
 
+    /** @var \Drupal\taxonomy\TermInterface[] $territories */
     $territories = $this->entityTypeManager->getStorage('taxonomy_term')->loadMultiple($territory_tids);
     foreach ($territories as $territory) {
       $field_sas_territory_ids->addValue($territory->id());
       $fields_sas_territory_labels->addValue($territory->label());
+      if ($territory->hasField('field_sas_territory_guid') && !$territory->get('field_sas_territory_guid')->isEmpty()) {
+        $fields_sas_territory_guids->addValue($territory->get('field_sas_territory_guid')->first()->getValue()['value']);
+      }
     }
   }
 

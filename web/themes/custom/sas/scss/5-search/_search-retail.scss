@@ -6,6 +6,7 @@
   background: $white;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.10);
   border-radius: 5px;
+  align-items: center;
 
   &__auto-apply {
     display: flex;
@@ -74,7 +75,7 @@
     &__cta {
       padding: 7px 70px 7px 30px;
       background: $white;
-      border-radius: 20px;
+      border-radius: 5px;
       border: 1px solid $grey54;
       position: relative;
       color: $blue31;
@@ -88,6 +89,24 @@
         top: 50%;
         right: 35px;
         transform: translate(0, -50%);
+      }
+    }
+
+    &__all-filters {
+      display: flex;
+      flex-direction: column-reverse;
+      position: relative;
+      color: $blue31;
+      border: 0;
+      min-width: 70px;
+      margin-left: 25px;
+
+      &:focus {
+        outline: 1px solid $black;
+      }
+
+      i {
+        padding-block: 4px;
       }
     }
 

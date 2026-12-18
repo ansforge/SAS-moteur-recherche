@@ -6,24 +6,23 @@
       { 'content-vid': currentType === 'vid' },
     ]"
   >
-    <h2 v-if="currentTitle.length" class="formation-subtitle">{{ currentTitle }}</h2>
+    <h2
+      v-if="currentTitle.length"
+      class="formation-subtitle"
+    >
+      {{ currentTitle }}
+    </h2>
 
     <img
       v-if="currentType === 'img'"
       :src="contentUrl"
       class="img-full"
       alt=""
-    />
+    >
 
-    <iframe
+    <VideoBloc
       v-if="currentType === 'vid'"
-      :id="`player-${currentTitle}`"
-      type="text/html"
-      :title="currentTitle"
-      :width="contentDimensions.width"
-      :height="contentDimensions.height"
-      allowfullscreen="1"
-      :src="contentUrl"
+      :contentUrl="content.vid"
     />
   </div>
 </template>
@@ -32,7 +31,12 @@
 import { computed } from 'vue';
 import { videoUrlConvert } from '@/helpers';
 
+import VideoBloc from '@/components/sharedComponents/VideoBloc.component.vue';
+
 export default {
+  components: {
+    VideoBloc,
+  },
   props: {
     component: {
       type: String,
@@ -57,13 +61,11 @@ export default {
 
       return props.content.img;
     });
-    const contentDimensions = computed(() => ({ width: props.content.width || '640', height: props.content.height || '360' }));
 
     return {
       currentTitle,
       currentType,
       contentUrl,
-      contentDimensions,
     };
   },
 };

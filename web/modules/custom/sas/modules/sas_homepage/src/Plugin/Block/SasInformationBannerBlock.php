@@ -50,7 +50,7 @@ class SasInformationBannerBlock extends BlockBase implements ContainerFactoryPlu
     $plugin_definition,
     ClientEndpointPluginManager $sas_api_client_service,
     AccountProxyInterface $current_user,
-    SasKeycloakPscUserInterface $psc_user
+    SasKeycloakPscUserInterface $psc_user,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->sasApiClientService = $sas_api_client_service;
@@ -65,7 +65,7 @@ class SasInformationBannerBlock extends BlockBase implements ContainerFactoryPlu
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -97,7 +97,7 @@ class SasInformationBannerBlock extends BlockBase implements ContainerFactoryPlu
       'tokens' => ['id' => 'homepage'],
     ]);
     $api_values = $api_data['value'] ?? [];
-    $today = strtotime(date('Y-m-d'));
+    $today = strtotime(date('Y-m-d H:i:s'));
     $start_date = strtotime($api_values['information']['start_date']) ?? '';
     $end_date = strtotime($api_values['information']['end_date']) ?? '';
 

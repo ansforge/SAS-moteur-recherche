@@ -9,9 +9,11 @@ use Drupal\Core\Path\CurrentPathStack;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\sas_directory_pages\Entity\EntiteGeographiqueSas;
 use Drupal\sas_directory_pages\Entity\ProfessionnelDeSanteSas;
 use Drupal\sas_snp\Enum\SnpConstant;
 use Drupal\sas_snp\Enum\SnpContentConstant;
+use Drupal\sas_user_dashboard\Referential\DashboardTabs;
 
 /**
  * Class SnpContentHelper.
@@ -56,7 +58,7 @@ class SnpContentHelper implements SnpContentHelperInterface {
     EntityTypeManagerInterface $entityTypeManager,
     AccountProxyInterface $accountProxy,
     CurrentPathStack $current_path,
-    Connection $database
+    Connection $database,
   ) {
     $this->nodeStorage = $entityTypeManager->getStorage('node');
     $this->currentUser = $accountProxy;
@@ -146,42 +148,47 @@ class SnpContentHelper implements SnpContentHelperInterface {
    */
   public function getSnpContentUrl(NodeInterface $node): ?string {
     if ($this->isSupportSasSnpEntity($node) && $this->hasSnpContentAccess($node)) {
-      if ($node instanceof ProfessionnelDeSanteSas) {
-        $id_nat = sprintf(
-          '%s%s',
-          $node->getNationalId()['prefix'],
-          $node->getNationalId()['id']
-        );
-      }
-      $user_id = $this->currentUser->id();
-      $routDelegataire = Url::fromRoute('sas_user_dashboard.delegataire', ['user' => $user_id])
-        ->toString(TRUE)->getGeneratedUrl();
-
       return $node->toUrl(
         rel: 'sas-snp-availability',
         options: [
           'node' => $node->id(),
           'query' => [
-            'back_url' => Url::fromRoute('sas_user_dashboard.root',
-              [
-                'userId' => !empty($id_nat) ? $id_nat : $user_id,
-                in_array(
-                  SnpConstant::SAS_DELEGATAIRE,
-                  $this->currentUser->getRoles())
-                  ? 'back_url'
-                  : '' => in_array(
-                  SnpConstant::SAS_DELEGATAIRE,
-                  $this->currentUser->getRoles())
-                  ? $routDelegataire
-                  : '',
-              ]
-            )->toString(TRUE)->getGeneratedUrl(),
+            'back_url' => $this->getBackUrl($node),
           ],
         ]
       )->toString(TRUE)->getGeneratedUrl();
     }
 
     return NULL;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  public function getBackUrl(NodeInterface $node): string {
+    $params['userId'] = match(TRUE) {
+      $node instanceof ProfessionnelDeSanteSas => $node->getNationalIdAsString() ?? $this->currentUser->id(),
+      default => $this->currentUser->id()
+    };
+
+    $dashboard_tab = match(TRUE) {
+      $node instanceof ProfessionnelDeSanteSas => DashboardTabs::PRACTITIONER_TAB_ID,
+      $node instanceof EntiteGeographiqueSas && $node->isSosDoctorPlace() => DashboardTabs::SOS_DOCTOR_TAB_ID,
+      default => NULL
+    };
+    if (!empty($dashboard_tab)) {
+      $params['tab'] = $dashboard_tab;
+    }
+
+    if (in_array(SnpConstant::SAS_DELEGATAIRE, $this->currentUser->getRoles())) {
+      $params['back_url'] = Url::fromRoute('sas_user_dashboard.delegataire', ['user' => $params['userId']])
+        ->toString(TRUE)
+        ->getGeneratedUrl();
+    }
+
+    return Url::fromRoute('sas_user_dashboard.root', $params)
+      ->toString(TRUE)
+      ->getGeneratedUrl();
   }
 
   /**

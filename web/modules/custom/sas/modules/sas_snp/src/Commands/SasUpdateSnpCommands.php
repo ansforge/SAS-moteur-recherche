@@ -22,7 +22,7 @@ class SasUpdateSnpCommands extends DrushCommands {
     protected Connection $database,
     protected SasCoreServiceInterface $sasCoreService,
     protected EntityTypeManagerInterface $entityTypeManager,
-    protected SnpUnavailabilityHelper $sasSnpUnavailabilityHelper
+    protected SnpUnavailabilityHelper $sasSnpUnavailabilityHelper,
   ) {
     parent::__construct();
   }

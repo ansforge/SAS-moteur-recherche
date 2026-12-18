@@ -153,7 +153,7 @@ abstract class ClientEndpointPluginBase extends PluginBase implements ClientEndp
     Settings $settings,
     AccountProxyInterface $accountProxy,
     SasKeycloakPscUserInterface $pscUser,
-    EntityTypeManagerInterface $entityTypeManager
+    EntityTypeManagerInterface $entityTypeManager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->configFactory = $config_factory;

@@ -1,4 +1,4 @@
-export default class ComboboxAccessibility {
+export class ComboboxAccessibility {
   /** @type {HTMLInputElement?} */
   #comboboxNode;
 
@@ -19,7 +19,7 @@ export default class ComboboxAccessibility {
 
     this.#inputText = null;
 
-    /** Tells wether or not the last keypress action was captured by this model */
+    /** Tells whether or not the last keypress action was captured by this model */
     this.keyFlag = false;
   }
 
@@ -70,61 +70,59 @@ export default class ComboboxAccessibility {
     }
   };
 
-    /**
-     * @param {object} _
-     * @param {HTMLInputElement} _.comboboxNode
-     * @param {ref<String>} _.inputText
-     */
-    init = ({ comboboxNode, inputText }) => {
-      this.#comboboxNode = comboboxNode;
-      this.#inputText = inputText;
+  /**
+   * @param {object} _
+   * @param {HTMLInputElement} _.comboboxNode
+   * @param {ref<String>} _.inputText
+   */
+  init = ({ comboboxNode, inputText }) => {
+    this.#comboboxNode = comboboxNode;
+    this.#inputText = inputText;
 
-      this.#comboboxNode.addEventListener('keydown', this.onComboboxKeyDown);
-    };
+    this.#comboboxNode.addEventListener('keydown', this.onComboboxKeyDown);
+  };
 
-    dispose = () => {
-      if (!this.#comboboxNode) return;
-      this.#comboboxNode.removeEventListener('keydown', this.onComboboxKeyDown);
-    };
+  dispose = () => {
+    if (!this.#comboboxNode) return;
+    this.#comboboxNode.removeEventListener('keydown', this.onComboboxKeyDown);
+  };
 
-    shiftCurrentFocusedInput = (offset) => {
-      const indexMax = this.#optionNodes.length - 1;
-      const lastOptionIndex = this.#currentOptionIndex;
+  shiftCurrentFocusedInput = (offset) => {
+    const indexMax = this.#optionNodes.length - 1;
+    const lastOptionIndex = this.#currentOptionIndex;
 
-      this.#currentOptionIndex += offset;
-      if (this.#currentOptionIndex < 0) {
-        this.#currentOptionIndex = indexMax;
-      } else if (this.#currentOptionIndex > indexMax) {
-        this.#currentOptionIndex = 0;
-      }
+    this.#currentOptionIndex += offset;
+    if (this.#currentOptionIndex < 0) {
+      this.#currentOptionIndex = indexMax;
+    } else if (this.#currentOptionIndex > indexMax) {
+      this.#currentOptionIndex = 0;
+    }
 
-      if (lastOptionIndex !== -1) {
-        this.#optionNodes[lastOptionIndex].classList.remove('focus');
-        this.#optionNodes[lastOptionIndex].removeAttribute('aria-selected');
-      }
-      this.#optionNodes[this.#currentOptionIndex].classList.add('focus');
-      this.#optionNodes[this.#currentOptionIndex].setAttribute('aria-selected', 'true');
-      this.#optionNodes[this.#currentOptionIndex].scrollIntoView(false);
-    };
+    if (lastOptionIndex !== -1) {
+      this.#optionNodes[lastOptionIndex].classList.remove('focus');
+      this.#optionNodes[lastOptionIndex].removeAttribute('aria-selected');
+    }
+    this.#optionNodes[this.#currentOptionIndex].classList.add('focus');
+    this.#optionNodes[this.#currentOptionIndex].setAttribute('aria-selected', 'true');
+    this.#optionNodes[this.#currentOptionIndex].scrollIntoView(false);
+  };
 
-    /**
-     * @param {HTMLCollection} listItems
-     */
-    update = (listItems) => {
-      this.reset();
-      if (!listItems) return;
-      /* eslint-disable no-restricted-syntax */
-      for (const li of listItems) {
-        this.#optionNodes.push(li);
-      }
-    };
+  /**
+   * @param {HTMLCollection} listItems
+   */
+  update = (listItems) => {
+    this.reset();
+    if (!listItems) return;
+    for (const li of listItems) {
+      this.#optionNodes.push(li);
+    }
+  };
 
-    reset = () => {
-      this.#currentOptionIndex = -1;
-      /* eslint-disable no-restricted-syntax */
-      for (const node of this.#optionNodes) {
-        node.classList.remove('focus');
-      }
-      this.#optionNodes.length = 0;
-    };
+  reset = () => {
+    this.#currentOptionIndex = -1;
+    for (const node of this.#optionNodes) {
+      node.classList.remove('focus');
+    }
+    this.#optionNodes.length = 0;
+  };
 }

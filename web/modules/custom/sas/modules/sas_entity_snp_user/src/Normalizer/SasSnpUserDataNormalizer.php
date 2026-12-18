@@ -42,7 +42,7 @@ class SasSnpUserDataNormalizer extends ContentEntityNormalizer {
 
     foreach ($attributes as $key => $attribute) {
       $attributes[$key] = match ($key) {
-        'cpts_locations' => isset($attribute[0]['value']) ? unserialize($attribute[0]['value'], ['allowed_classes' => FALSE]) : [],
+        'cpts_locations' => !empty($attribute[0]['value']) ? unserialize($attribute[0]['value'], ['allowed_classes' => FALSE]) : [],
         default => $attribute[0]['value'] ?? NULL,
       };
     }

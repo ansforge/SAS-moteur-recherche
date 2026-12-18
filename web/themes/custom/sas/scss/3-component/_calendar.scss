@@ -15,7 +15,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px; // sass-lint:disable-line no-misspelled-properties
-    justify-content: end;
+    justify-content: flex-end;
 
     @media screen and (max-width: $screen-sm-max) {
       justify-content: start;
@@ -177,7 +177,7 @@
     animation: fadeIn 0.5s;
     font-family: $font-mont;
     font-size: torem(14);
-    font-weight: 600;    
+    font-weight: 600;
     justify-content: center;
     text-align: center;
     flex-direction: column;

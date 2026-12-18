@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * @RestResource(
  *   id = "sas_search_cpts_effector",
- *   label = @Translation("SAS search - CPTS Effectors"),
+ *   label = @Translation("SAS search - CPTS Effectors [DEPRECATED]"),
  *   description = @Translation("Get effector for a given CPTS"),
  *   uri_paths = {
  *     "canonical" = "/sas/api/drupal/search/cpts/effectors"
@@ -66,7 +66,7 @@ class SasCptsEffectorsSearch extends ResourceBase {
     array $serializer_formats,
     LoggerInterface $logger,
     RequestStack $request_stack,
-    SasCptsSearchManager $sas_cpts_search_manager
+    SasCptsSearchManager $sas_cpts_search_manager,
   ) {
     parent::__construct(
       $configuration,
@@ -86,7 +86,7 @@ class SasCptsEffectorsSearch extends ResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,

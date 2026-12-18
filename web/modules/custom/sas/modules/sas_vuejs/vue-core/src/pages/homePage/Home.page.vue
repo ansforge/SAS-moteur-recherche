@@ -1,6 +1,9 @@
 <template>
   <div v-if="!isLoading">
-    <component :is="currentComponentName" v-bind="currentComponentProps" />
+    <component
+      :is="currentComponentName"
+      v-bind="currentComponentProps"
+    />
   </div>
 </template>
 

@@ -62,7 +62,7 @@ class StructureHelper implements StructureHelperInterface {
     Connection $database,
     EntityTypeManagerInterface $entityTypeManager,
     CacheBackendInterface $cache,
-    SosMedecinHelperInterface $sosMedecinHelper
+    SosMedecinHelperInterface $sosMedecinHelper,
   ) {
     $this->database = $database;
     $this->entityTypeManager = $entityTypeManager;

@@ -2,20 +2,32 @@
   <div>
     <div class="fake-header" />
     <main class="home-wrapper">
-      <section class="home-img" :style="backgroundImage" />
+      <section
+        class="home-img"
+        :style="backgroundImage"
+      />
       <section class="home-connexion">
         <div class="home-title">
           <h1>{{ description }}</h1>
         </div>
         <div class="home-list">
           <ul>
-            <li v-for="(objective, index) in objectives" v-bind:key="index"><div>{{ objective }}</div></li>
+            <li
+              v-for="(objective, index) in objectives"
+              :key="index"
+            >
+              <div>{{ objective }}</div>
+            </li>
           </ul>
         </div>
         <div class="home-btn">
-          <WidgetButton @click.prevent="triggerSignInHeaderButton" theme="tertiary">Se connecter</WidgetButton>
+          <WidgetButton
+            theme="tertiary"
+            @click.prevent="triggerSignInHeaderButton"
+          >
+            Se connecter
+          </WidgetButton>
         </div>
-
       </section>
     </main>
     <footer />

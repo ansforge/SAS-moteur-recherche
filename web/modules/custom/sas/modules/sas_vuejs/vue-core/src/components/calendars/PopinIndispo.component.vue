@@ -1,52 +1,105 @@
 <template>
   <button
-    class="btn-highlight with-icon js-btn-open-modal-sas"
     :disabled="isDisabled"
     type="button"
+    class="btn-highlight with-icon js-btn-open-modal-sas"
+    data-cy="edit-unavailability-button"
     @click="open = true"
   >
-    <i class="icon icon-pencil" aria-hidden="true" />
+    <i
+      class="icon icon-pencil"
+      aria-hidden="true"
+    />
     {{ popinUnavailabilityTitle }}
   </button>
 
-  <ModalWrapper v-if="open" @on-close-modal="close" title="Période d'indisponibilité" modal-class="modal-unavailability">
+  <ModalWrapper
+    v-if="open"
+    title="Période d'indisponibilité"
+    modalClass="modal-unavailability"
+    @on-close-modal="close"
+  >
     <div>
-      <div v-if="errors.length" class="form-errors errors">
+      <div
+        v-if="errors.length"
+        class="form-errors errors"
+      >
         <ul class="resetul">
-          <li v-for="error in errors" :key="error">
-            {{error}}
+          <li
+            v-for="error in errors"
+            :key="error"
+          >
+            {{ error }}
           </li>
         </ul>
       </div>
-      <h3 class="txt-bold-big">Vous êtes indisponible</h3>
-      <div v-if="loading" class="simple-loader-backdrop">
+      <h3 class="txt-bold-big">
+        Vous êtes indisponible
+      </h3>
+      <div
+        v-if="loading"
+        class="simple-loader-backdrop"
+      >
         <div class="center-content-horizontal">
           <RingLabel />
         </div>
       </div>
+
       <div class="form-item form-type-checkbox checkbox-indefinite-period">
-        <input type="checkbox" id="checkbox-unavailable-now" v-model="vacationMode">
-        <label class="option" for="checkbox-unavailable-now">Dès maintenant pour une durée indéterminée</label>
+        <input
+          id="checkbox-unavailable-now"
+          v-model="vacationMode"
+          type="checkbox"
+        >
+        <label
+          class="option"
+          for="checkbox-unavailable-now"
+        >Dès maintenant pour une durée indéterminée</label>
       </div>
 
-      <div class="form-item form-date-inline" v-for="(date, i) in dates" :key="i">
-        <label for="edit-date">
-          <strong>Du</strong>
-        </label>
-        <input id="edit-date" type="date" v-model="dates[i].from" :min="todayDate">
+      <div
+        v-for="(date, i) in dates"
+        :key="i"
+        class="form-item form-date-inline"
+        data-cy="programmed-unavailability-line"
+      >
+        <label for="edit-date"><strong>Du</strong></label>
+        <input
+          id="edit-date"
+          v-model="dates[i].from"
+          type="date"
+          :min="todayDate"
+          data-cy="start-time-date-picker"
+        >
 
-        <label for="edit-date2">
-          <strong>Au</strong>
-        </label>
-        <input id="edit-date2" type="date" v-model="dates[i].to">
+        <label for="edit-date2"><strong>Au</strong></label>
+        <input
+          id="edit-date2"
+          v-model="dates[i].to"
+          type="date"
+          data-cy="end-time-date-picker"
+        >
 
-        <button @click="removeDateLine(i)" type="button" class="btn-delete">
+        <button
+          type="button"
+          class="btn-delete"
+          data-cy="delete-programmed-unavailability-button"
+          @click="removeDateLine(i)"
+        >
           <span>Supprimer</span>
         </button>
       </div>
 
-      <div class="wrapper-add-slot" v-if="dates.length < 3">
-        <button @click="addDateLine" type="button" class="btn-add">
+      <div
+        v-if="dates.length < 3"
+        class="wrapper-add-slot"
+      >
+        <button
+          type="button"
+          class="btn-add"
+          data-cy="add-programmed-unavailability-button"
+          @click="addDateLine"
+        >
           <span>Ajouter une autre période d'indisponibilité</span>
         </button>
       </div>
@@ -56,14 +109,24 @@
       </p>
 
       <div class="wrapper-btn-actions">
-        <button class="btn-highlight-outline btn-cancel js-btn-cancel" type="button" @click="close">
+        <button
+          class="btn-highlight-outline btn-cancel js-btn-cancel"
+          type="button"
+          @click="close"
+        >
           Annuler
         </button>
-        <button class="btn-hightlight-outline form-submit" :class="{ disabled: loading }" :disabled="loading" type="button" @click="submit">
+        <button
+          type="button"
+          class="btn-hightlight-outline form-submit"
+          data-cy="save-button"
+          :class="{ disabled: loading }"
+          :disabled="loading"
+          @click="submit"
+        >
           Enregistrer
         </button>
       </div>
-
     </div>
   </ModalWrapper>
 </template>
@@ -81,10 +144,6 @@ export default {
     ModalWrapper,
     RingLabel,
   },
-  emits: [
-    'submit',
-    'update-unavailibities-info',
-  ],
   props: {
     popinUnavailabilityTitle: {
       type: String,
@@ -103,6 +162,10 @@ export default {
       default: false,
     },
   },
+  emits: [
+    'submit',
+    'update-unavailibities-info',
+  ],
   setup(props, { emit }) {
     const open = ref(false);
     const loading = ref(false);

@@ -2,8 +2,6 @@
 
 namespace Drupal\sas_user\Plugin\Block;
 
-use Drupal\ans_openid_connect\Form\AnsOpenidConnectLoginForm;
-use Drupal\ans_openid_connect\Services\AnsOpenidConnectClientInterface;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\Cache\CacheableMetadata;
@@ -11,6 +9,8 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\ans_openid_connect\Form\AnsOpenidConnectLoginForm;
+use Drupal\ans_openid_connect\Services\AnsOpenidConnectClientInterface;
 use Drupal\sas_core\SasCoreServiceInterface;
 use Drupal\sas_keycloak\Service\SasKeycloakManager;
 use Drupal\sas_keycloak\Service\SasKeycloakPscUserInterface;

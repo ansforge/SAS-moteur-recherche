@@ -183,9 +183,13 @@ footer {
         position: absolute;
         right: 0;
       }
-      a {
+
+      a,
+      .cmp-popin-opener {
         color: $grey9;
         text-decoration: none;
+        cursor: pointer;
+
         &:active,
         &:hover {
           text-decoration: underline;

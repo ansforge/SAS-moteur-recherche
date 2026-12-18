@@ -14,12 +14,12 @@ class UpdateSnpInterfacedBatch {
    *
    * @param array $nodes
    *   Array of entity node.
-   * @param array|\DrushBatchContext $context
+   * @param array $context
    *   Standard batch context.
    *
    * @SuppressWarnings(PHPMD.MissingImport)
    */
-  public static function updateInterfacedSnp(array $nodes, array|\DrushBatchContext &$context) {
+  public static function updateInterfacedSnp(array $nodes, array &$context) {
 
     if (empty($context['sandbox'])) {
       $context['sandbox']['progress'] = 0;

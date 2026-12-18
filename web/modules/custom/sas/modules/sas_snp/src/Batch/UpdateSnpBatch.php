@@ -16,12 +16,12 @@ class UpdateSnpBatch {
    *
    * @param array $schedules
    *   Array of entity node and schedule ids.
-   * @param array|\DrushBatchContext $context
+   * @param array $context
    *   Standard batch context.
    *
    * @SuppressWarnings(PHPMD.MissingImport)
    */
-  public static function updateSnp(array $schedules, array $ids, array|\DrushBatchContext &$context) {
+  public static function updateSnp(array $schedules, array $ids, array &$context) {
     if (empty($schedules)) {
       return;
     }
@@ -70,9 +70,8 @@ class UpdateSnpBatch {
       if (!$availability) {
         // If SASAvailability doesn't exist, create it using data from $slice.
         $has_snp = 0;
-        $is_interfaced = 0;
 
-        $availability = new SasAvailability($node_id, $has_snp, $is_interfaced);
+        $availability = new SasAvailability($node_id, $has_snp);
         $availability_manager->insert($availability);
       }
 

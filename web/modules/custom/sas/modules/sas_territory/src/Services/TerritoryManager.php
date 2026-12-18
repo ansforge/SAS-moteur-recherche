@@ -2,6 +2,7 @@
 
 namespace Drupal\sas_territory\Services;
 
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\sas_api_client\Plugin\ClientEndpointPluginManager;
 use Drupal\taxonomy\TermInterface;
 
@@ -14,13 +15,24 @@ use Drupal\taxonomy\TermInterface;
  */
 class TerritoryManager implements TerritoryManagerInterface {
 
+  const string GUID_PATTERN = 'TERRITORY-%s';
+
   /**
    * @var \Drupal\sas_api_client\Plugin\ClientEndpointPluginManager
    */
   protected ClientEndpointPluginManager $sasApiClientManager;
 
-  public function __construct(ClientEndpointPluginManager $sas_api_client_manager) {
+  /**
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected EntityTypeManagerInterface $entityTypeManager;
+
+  public function __construct(
+    ClientEndpointPluginManager $sas_api_client_manager,
+    EntityTypeManagerInterface $entity_type_manager,
+  ) {
     $this->sasApiClientManager = $sas_api_client_manager;
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**
@@ -79,6 +91,23 @@ class TerritoryManager implements TerritoryManagerInterface {
     }
 
     return NULL;
+  }
+
+  public function generateGuid(string $term_name): string {
+    $territory_part = substr($term_name, 0, '7');
+    $territory_part = preg_replace('/[^A-Za-z0-9\-]/', '', $territory_part);
+    return sprintf(self::GUID_PATTERN, $territory_part);
+  }
+
+  public function isGuidExists(string $guid, int $excluded_tid = NULL): bool {
+    $query = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
+      ->condition('field_sas_territory_guid', $guid);
+    if (!empty($excluded_tid)) {
+      $query->condition('tid', $excluded_tid, '<>');
+    }
+    $existing_territories = $query->accessCheck(FALSE)->execute();
+
+    return !empty($existing_territories);
   }
 
 }

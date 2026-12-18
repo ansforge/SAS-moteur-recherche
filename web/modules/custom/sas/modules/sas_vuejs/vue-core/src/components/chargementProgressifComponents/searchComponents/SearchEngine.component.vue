@@ -21,15 +21,21 @@
 
     <div class="btn-wrapper">
       <button
+        id="btn-search"
         :class="[
           { 'btn-highlight': source === 'homepage' },
           { 'btn-search': source !== 'homepage' },
         ]"
         :disabled="searchIsDisabled"
         type="button"
+        data-cy="search-button"
         @click="search"
       >
-        <i v-if="source !== 'homepage'" class="icon-search" aria-hidden="true" />
+        <i
+          v-if="source !== 'homepage'"
+          class="icon-search"
+          aria-hidden="true"
+        />
         <span :class="{ 'sr-only': source !== 'homepage' }">Rechercher</span>
       </button>
     </div>
@@ -37,50 +43,55 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue';
-
+import {
+ ref, computed, onMounted, watchEffect,
+} from 'vue';
 import { UserService, SettingService } from '@/services';
 import { LocalStoragePlugin } from '@/plugins';
 import { useUserData, useLrmData } from '@/stores';
+import { useEulerian } from '@/composables';
+import { getTitlesHierarchyStringFromElement } from '@/helpers';
 
 import SearchComboboxSpeciality from '@/components/chargementProgressifComponents/searchComponents/SearchComboboxSpeciality.component.vue';
 import SearchComboboxLocation from '@/components/chargementProgressifComponents/searchComponents/SearchComboboxLocation.component.vue';
 
 export default {
   name: 'SearchEngine',
+  components: {
+    SearchComboboxSpeciality,
+    SearchComboboxLocation,
+  },
   props: {
     source: {
       type: String,
       default: 'homepage',
     },
   },
-  components: {
-    SearchComboboxSpeciality,
-    SearchComboboxLocation,
-  },
   setup(props) {
     const comboboxJob = ref(null);
     const comboboxLocation = ref(null);
 
-    const userDataStore = useUserData();
+    const lrmStore = useLrmData();
+    const userStore = useUserData();
+
     onMounted(async () => {
       const res = await UserService.getCurrentUser();
-      userDataStore.setCurrentUser(res);
+      userStore.setCurrentUser(res);
 
       if (props.source === 'header') {
-        setLrmSpeciality();
+        lrmStore.setSpeciality();
       }
     });
-
-    const lrmDataStore = useLrmData();
-    async function setLrmSpeciality() {
-      await lrmDataStore.setSpeciality();
-    }
 
     const searchIsDisabled = computed(() => (
       comboboxJob?.value?.input?.length < 3
       || comboboxLocation?.value?.input?.length === 0
     ));
+
+    const {
+      addTrackingData,
+      sendDataToEulerian,
+    } = useEulerian();
 
     function search() {
       if (searchIsDisabled.value) return;
@@ -105,8 +116,8 @@ export default {
       }
 
       let regulatorTerritories = [];
-      if (userDataStore.currentUser.isRegulateurOSNP) {
-        userDataStore.currentUser.territory.forEach((element) => {
+      if (userStore.currentUser.isRegulator) {
+        userStore.currentUser.territory.forEach((element) => {
           regulatorTerritories = [...regulatorTerritories, ...Object.values(element)];
         });
       }
@@ -115,17 +126,35 @@ export default {
 
       const searchType = props.source === 'header' ? 'header-search-button' : 'homepage-search-button';
       SettingService
-      .postSearchLog(searchType, regulatorTerritories)
-      .finally(() => {
-        window.location.href = locationQuery;
-      });
+        .postSearchLog(searchType, regulatorTerritories)
+        .finally(() => {
+          trackData();
+          window.location.href = locationQuery;
+        });
     }
+
+    function trackData() {
+      const buttonElement = document.querySelector('#btn-search');
+      const headingHierarchy = getTitlesHierarchyStringFromElement(buttonElement);
+
+      addTrackingData('actionname', `search_${headingHierarchy}`);
+      addTrackingData('actionlabel', `search,${comboboxLocation.value.input},${comboboxJob.value.input},search_main,${document.title}`);
+
+      sendDataToEulerian(true);
+    }
+
+    // Permet de stocker et mettre a jour le texte de recherche et la localisation dans le store
+    watchEffect(() => {
+      addTrackingData('search_terms', comboboxJob?.value?.input ?? '');
+      addTrackingData('search_location', comboboxLocation?.value?.input ?? '');
+    });
 
     return {
       comboboxJob,
       comboboxLocation,
       searchIsDisabled,
       search,
+      trackData,
     };
   },
 };

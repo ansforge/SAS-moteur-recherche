@@ -1,8 +1,18 @@
 <template>
-  <div class="sas-home-wrapper-connected" :style="backgroundImage">
+  <div
+    class="sas-home-wrapper-connected"
+    :style="backgroundImage"
+  >
     <div class="hero-banner-content">
-      <h1 class="sas-home-main-title" v-html="$sanitize(description)" />
-      <h2 v-if="subDescription" class="sas-home-main-subtitle" v-html="$sanitize(subDescription)" />
+      <h1
+        class="sas-home-main-title"
+        v-html="$sanitize(description)"
+      />
+      <h2
+        v-if="subDescription"
+        class="sas-home-main-subtitle"
+        v-html="$sanitize(subDescription)"
+      />
       <SearchEngine />
     </div>
   </div>

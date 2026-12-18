@@ -20,6 +20,16 @@ services:
       - '@request_stack'
       - '@transliteration'
 
+  sas_search.solr_places_query_manager:
+    class: 'Drupal\sas_search\Service\SasSolrPlacesQueryManager'
+    arguments:
+      - '@http_client'
+      - '@config.factory'
+      - '@cache.default'
+      - '@logger.factory'
+      - '@request_stack'
+      - '@transliteration'
+
   sas_search.manager:
     class: 'Drupal\sas_search\Service\SasSearchManager'
     arguments:
@@ -33,13 +43,23 @@ services:
       - '@sante_search_solr.etablishment_helpers'
       - '@sas_search.solr_query_manager'
       - '@sas_search.solr_practitioner_query_manager'
-  
+
   sas_search.cpts.manager:
     class: 'Drupal\sas_search\Service\SasCptsSearchManager'
     arguments:
-      - '@request_stack'
       - '@sas_search.solr_cpts_query_manager'
-      - '@sas_search.solr_cpts_effector_query_manager'
+        
+  sas_search.structure.effectors.manager:
+    class: Drupal\sas_search\Service\SasStructureEffectorsSearchManager
+    arguments:
+      - '@sas_search.solr_structure_effector_query_manager'
+
+
+  sas_search.places.manager:
+    class: 'Drupal\sas_search\Service\SasPlacesSearchManager'
+    arguments:
+      - '@request_stack'
+      - '@sas_search.solr_places_query_manager'
 
   sas_search.helper:
     class: 'Drupal\sas_search\Service\SasSearchHelper'
@@ -63,8 +83,8 @@ services:
       - '@request_stack'
       - '@transliteration'
 
-  sas_search.solr_cpts_effector_query_manager:
-    class: 'Drupal\sas_search\Service\SasSolrCptsEffectorQueryManager'
+  sas_search.solr_structure_effector_query_manager:
+    class: 'Drupal\sas_search\Service\SasSolrStructureEffectorsQueryManager'
     arguments:
       - '@http_client'
       - '@config.factory'

@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 
-export default () => {
+export const useScroll = () => {
   const scrollToTop = () => {
     nextTick(() => {
       window.scrollTo({

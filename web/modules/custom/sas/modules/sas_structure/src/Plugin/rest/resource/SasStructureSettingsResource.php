@@ -2,6 +2,7 @@
 
 namespace Drupal\sas_structure\Plugin\rest\resource;
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Session\AccountProxy;
@@ -62,7 +63,7 @@ class SasStructureSettingsResource extends SasResourceBase {
     LoggerInterface $logger,
     AccountProxy $current_user,
     StructureSettingsHelperInterface $structureSettingsHelper,
-    EntityTypeManagerInterface $entity_type_manager
+    EntityTypeManagerInterface $entity_type_manager,
   ) {
     parent::__construct(
       $configuration,
@@ -80,7 +81,7 @@ class SasStructureSettingsResource extends SasResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -108,7 +109,14 @@ class SasStructureSettingsResource extends SasResourceBase {
     ], FALSE);
 
     if (!empty($structure_settings)) {
-      return new ResourceResponse($structure_settings);
+      $cache_metadata = (new CacheableMetadata())
+        ->addCacheTags(
+          [
+            sprintf('sas_structure_settings:%d', $structure_settings->id()),
+          ]
+        );
+      return (new ResourceResponse($structure_settings))
+        ->addCacheableDependency($cache_metadata);
     }
 
     return new JsonResponse(

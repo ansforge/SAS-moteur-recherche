@@ -31,14 +31,14 @@ interface FinessStructureHelperInterface {
    *
    * @param string $num_finess
    *   FINESS of structure to get.
-   * @param string|null $structure_content_type
+   * @param array|null $structure_content_type
    *   Content type to filter structure search.
    *
    * @return \Drupal\Core\Entity\EntityInterface|null
    */
   public function getStructureByFiness(
     string $num_finess,
-    string $structure_content_type = NULL
+    array $structure_content_type = NULL,
   ): ?EntityInterface;
 
 }

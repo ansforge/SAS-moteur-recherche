@@ -50,7 +50,7 @@ class SasInformationBannerOfflineBlock extends BlockBase implements ContainerFac
     $plugin_definition,
     SasKeycloakPscUserInterface $psc_user,
     ClientEndpointPluginManager $sas_api_client_service,
-    AccountProxyInterface $current_user
+    AccountProxyInterface $current_user,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->pscUser = $psc_user;
@@ -65,7 +65,7 @@ class SasInformationBannerOfflineBlock extends BlockBase implements ContainerFac
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -97,7 +97,9 @@ class SasInformationBannerOfflineBlock extends BlockBase implements ContainerFac
       'tokens' => ['id' => 'homepage'],
     ]);
     $api_values = $api_data['value'] ?? [];
-    $enabled = $api_values['offline']['enabled'] ?? FALSE;
+    $today = strtotime(date('Y-m-d H:i:s'));
+    $start_date_offline = strtotime($api_values['offline']['start_date']) ?? '';
+    $end_date_offline = strtotime($api_values['offline']['end_date']) ?? '';
 
     $build['content'] = [
       '#theme' => 'sas_information_banner_offline',
@@ -107,7 +109,7 @@ class SasInformationBannerOfflineBlock extends BlockBase implements ContainerFac
       ],
     ];
 
-    if ($enabled) {
+    if (!empty($start_date_offline) && !empty($end_date_offline) && $today >= $start_date_offline && $today <= $end_date_offline) {
       $build['content']['#message'] = $api_values['offline']['texte']['value'] ?? NULL;
     }
 

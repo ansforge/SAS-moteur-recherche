@@ -14,10 +14,10 @@ class UpdateInterfacedBatch {
    *
    * @param array $nat_ids
    *   Array of RPPS IDs to update in the is_interfaced table.
-   * @param array|\DrushBatchContext $context
+   * @param array $context
    *   Standard batch context.
    */
-  public static function updateInterfaced(array $nat_ids, array|\DrushBatchContext &$context) {
+  public static function updateInterfaced(array $nat_ids, array &$context) {
     if (empty($nat_ids)) {
       return;
     }

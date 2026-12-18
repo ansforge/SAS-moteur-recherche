@@ -1,10 +1,3 @@
-import { SAS_SEARCH_OVERBOOKING_FILTER_LABEL } from './filters.const';
-
-export const SAS_GEOLOCATION_HAS_FAILED = (value) => (`Le moteur de recherche SAS n’a pas identifié de localisation pour l’adresse: "${value}". Pour corriger la localisation, vous pouvez renseigner une nouvelle adresse dans le champ "Renseigner une adresse" ou identifier la zone de recherche sur la carte et cliquer sur "Relancer la recherche"`);
-export const SAS_NO_HEALTH_OFFER_IN_ZONE_SENTENCE = 'Aucune offre de soins n’est disponible dans les 48h sur la zone/adresse recherchée.';
-export const SAS_NO_OVERBOOKING_HEALTH_OFFER_IN_ZONE_SENTENCE = 'Aucune offre de soins n’a accepté d’être contactée par la régulation médicale pour prendre en charge des patients en sus des disponibilités dans la zone/adresse recherchée.';
-export const SAS_RELAUNCH_IN_OVERBOOKING_MODE_SENTENCE = `Veuillez lancer la recherche "${SAS_SEARCH_OVERBOOKING_FILTER_LABEL}" pour identifier l’offre de soins acceptant d'être contactée par la régulation médicale pour prendre en charge des patients en sus des disponibilités.`;
-
 /**
  * Used by the CollectionBaker family of composable
  */
@@ -16,6 +9,9 @@ export const BAKING_STATUS = Object.freeze({
   CLOSED: 'closed',
 });
 
+/**
+ * The different states the SearchManager can be
+ */
 export const SEARCH_STATUS = Object.freeze({
   /**
    * The search hasn't been initialized yet
@@ -37,3 +33,22 @@ export const SEARCH_STATUS = Object.freeze({
    */
   FINISHED: 'finished',
 });
+
+/**
+ * The different modes the search page can be in.
+ * This is much of a workaround to the thorn in the side that represents the cluster mode as it stands
+ */
+export const SEARCH_MODE = Object.freeze({
+  DEFAULT: 'default',
+  CLUSTER: 'cluster',
+});
+
+export const SEARCH_LABELS = Object.freeze({
+  filtered: 'Afficher les PS disposant de créneaux disponibles',
+  not_filtered: 'Créneaux en sus des disponibilités',
+});
+
+export const SAS_GEOLOCATION_HAS_FAILED = (value) => (`Le moteur de recherche SAS n’a pas identifié de localisation pour l’adresse ${value}. Pour corriger la localisation, vous pouvez renseigner une nouvelle adresse dans le champ "Renseigner une adresse" ou identifier la zone de recherche sur la carte et cliquer sur "Rechercher sur cette zone"`);
+export const SAS_NO_HEALTH_OFFER_IN_ZONE_SENTENCE = 'Aucune offre de soins n’est disponible dans les 48h sur la zone/adresse recherchée.';
+export const SAS_NO_OVERBOOKING_HEALTH_OFFER_IN_ZONE_SENTENCE = 'Aucune offre de soins n’a accepté d’être contactée par la régulation médicale pour prendre en charge des patients en sus des disponibilités dans la zone/adresse recherchée.';
+export const SAS_RELAUNCH_IN_OVERBOOKING_MODE_SENTENCE = `Veuillez lancer la recherche "${SEARCH_LABELS.not_filtered}" pour identifier l’offre de soins acceptant d'être contactée par la régulation médicale pour prendre en charge des patients en sus des disponibilités.`;

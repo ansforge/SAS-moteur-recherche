@@ -1,15 +1,27 @@
 <template>
   <div>
     <div class="calendar-header">
-      <h1 class="page-title">Ajouter ou modifier vos disponibilités</h1>
+      <h1 class="page-title">
+        Ajouter ou modifier vos disponibilités
+      </h1>
       <div class="calendar-header-content d-flex justify-content-between">
         <div class="calendar-header-address">
-          <p v-if="address.length"><strong>Adresse : </strong>{{ address }}</p>
+          <p v-if="address.length">
+            <strong>Adresse : </strong>{{ address }}
+          </p>
         </div>
         <div class="wrapper-buttons">
-          <PopinCreateDispo :config="popinCreateDispoConfig" @submited="scrollToCalendar(), fetchSlots(start, end)">
-            <template v-slot="{ openModal }">
-              <button class="btn-highlight with-icon js-btn-open-modal-sas" type="button" @click="openModal">
+          <PopinCreateDispo
+            :config="popinCreateDispoConfig"
+            @submited="scrollToCalendar(), fetchSlots(start, end)"
+          >
+            <template #default="{ openModal }">
+              <button
+                class="btn-highlight with-icon js-btn-open-modal-sas"
+                data-cy="create-availability-button"
+                type="button"
+                @click="openModal"
+              >
                 Créer des disponibilités
               </button>
             </template>
@@ -28,35 +40,52 @@
         <span class="chip chip-orange" />
         Réservés
       </div>
-      <p v-if="ifCentreDeSante" class="calendar-cds-notice">Si vous renseignez directement sur l'agenda de la
+      <p
+        v-if="ifCentreDeSante"
+        class="calendar-cds-notice"
+      >
+        Si vous renseignez directement sur l'agenda de la
         plateforme numérique 2 heures par semaine pour chaque médecin généraliste
         de votre centre sans avoir coché la section "J'accepte d'être contacté par la régulation afin d'être sollicité
         pour prendre
         des patients en sus de mes disponibilités", alors vous n'êtes pas éligible à la rémunération SAS prévue par
-        l'avenant n°4</p>
+        l'avenant n°4
+      </p>
     </div>
 
-    <div v-if="showLocalTimeZoneLabel" class="info-local-hour" title="Tous les créneaux sont affichés dans le fuseau horaire local" tabindex="0">
-      <i class="icon-information-circle-solid mr-5" aria-hidden="true" />
+    <div
+      v-if="showLocalTimeZoneLabel"
+      class="info-local-hour"
+      title="Tous les créneaux sont affichés dans le fuseau horaire local"
+      tabindex="0"
+    >
+      <i
+        class="icon-information-circle-solid mr-5"
+        aria-hidden="true"
+      />
       <span>Tous les créneaux sont affichés dans le fuseau horaire local</span>
     </div>
 
-    <div class="calendar-table" ref="calendarDomRef">
+    <div
+      ref="calendarDomRef"
+      class="calendar-table"
+      data-cy="calendar"
+    >
       <Pagination
-        :start="start"
-        :end="end"
+        :start
+        :end
         :hidePrevious="isCurrentWeek"
         @next="triggerNextWeek"
         @previous="triggerPreviousWeek"
       />
 
       <CalendarFull
-        :slots="slots"
-        :start="start"
-        :end="end"
-        :popin-create-dispo-config="popinCreateDispoConfig"
-        :popin-delete-config="popinDeleteConfig"
-        :unavailable-dates="unavailableDates"
+        :slots
+        :start
+        :end
+        :popinCreateDispoConfig
+        :popinDeleteConfig
+        :unavailableDates
       />
     </div>
   </div>

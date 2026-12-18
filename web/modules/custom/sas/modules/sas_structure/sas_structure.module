@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * Contains hook for structure contents.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\sas_directory_pages\Entity\EntiteGeographiqueSas;
+
+/**
+ * Implements hook_ENTITY_TYPE_insert().
+ */
+function sas_structure_node_insert(EntityInterface $entity) {
+  _sas_structure_invalidate_custom_cache($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_update().
+ */
+function sas_structure_node_update(EntityInterface $entity) {
+  _sas_structure_invalidate_custom_cache($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_delete().
+ */
+function sas_structure_node_delete(EntityInterface $entity) {
+  _sas_structure_invalidate_custom_cache($entity);
+}
+
+/**
+ * Invalidate custom cache link to structure data.
+ *
+ * @param \Drupal\Core\Entity\EntityInterface $entity
+ *
+ * @return void
+ */
+function _sas_structure_invalidate_custom_cache(EntityInterface $entity): void {
+  if ($entity instanceof EntiteGeographiqueSas && $entity->isSosDoctorPlace()) {
+    /** @var \Drupal\sas_structure\Service\SosMedecinHelper $sos_doctor_helper */
+    $sos_doctor_helper = Drupal::service('sas_structure.sos_medecin');
+    $sos_doctor_helper->invalidateAssociationListCache();
+  }
+}

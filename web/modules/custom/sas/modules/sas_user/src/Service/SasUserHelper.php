@@ -12,6 +12,7 @@ use Drupal\sas_keycloak\Service\SasKeycloakPscUser;
 use Drupal\sas_snp\Enum\SnpConstant;
 use Drupal\sas_territory\Services\SasGetTermCodeCitiesInterface;
 use Drupal\sas_user\Enum\SasUserConstants;
+use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
 
 /**
@@ -85,7 +86,7 @@ class SasUserHelper implements SasUserHelperInterface {
     SasGetTermCodeCitiesInterface $sasTerritories,
     SasKeycloakPscUser $pscUser,
     SasEffectorHelperInterface $sasEffectorHelper,
-    AccountProxy $currentUser
+    AccountProxy $currentUser,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->database = $database;
@@ -357,24 +358,14 @@ class SasUserHelper implements SasUserHelperInterface {
    * {@inheritDoc}
    */
   public function getUserData(?string $user_id): mixed {
-    if (!$this->pscUser->isValid() && !empty($user_id)) {
-      try {
-        /**
-         * @var \Drupal\user\Entity\User $user
-         */
-        $user = $this->entityTypeManager
-          ->getStorage('user')
-          ->loadByProperties([
-            'field_sas_rpps_adeli' => $user_id,
-          ]);
 
-        $user = current($user);
-        if (empty($user)) {
-          $user = $this->sasEffectorHelper->getProfessionalSheetByUserId($user_id);
-        }
-      }
-      catch (\Exception $e) {
-        return NULL;
+    if (!$this->pscUser->isValid() && !empty($user_id)) {
+      // Try to get Drupal user with ID.
+      $user = $this->getDrupalUserByIdNatOrUid($user_id);
+
+      // If not found, try to get User data in its professional sheet content.
+      if (empty($user)) {
+        $user = $this->sasEffectorHelper->getProfessionalSheetByUserId($user_id);
       }
     }
     elseif (!$this->pscUser->isValid() && !empty($this->currentUser->id())) {
@@ -396,10 +387,68 @@ class SasUserHelper implements SasUserHelperInterface {
       $user = $this->pscUser->getCurrentUser();
     }
     else {
-
       $user = NULL;
     }
     return $user;
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  public function getUserTerritories(UserInterface $user): array {
+    $tids = [];
+
+    if (!$user->get('field_sas_territoire')->isEmpty()) {
+      foreach ($user->get('field_sas_territoire')->getValue() as $territory) {
+        $tids[] = $territory['target_id'];
+      }
+    }
+    return $tids;
+  }
+
+  /**
+   * Get Drupal account user by UID or National ID (RPPS/ADELI).
+   *
+   * @param string $user_id
+   *   UID / RPPS / ADELI.
+   *
+   * @return \Drupal\user\UserInterface|null
+   *   Drupal's user object if found.
+   */
+  private function getDrupalUserByIdNatOrUid(string $user_id): ?UserInterface {
+
+    if ($this->sasEffectorHelper->isValidIdNat($user_id)) {
+      return $this->sasEffectorHelper->getUserByNationalId($user_id);
+    }
+
+    try {
+      $user = $this->entityTypeManager
+        ->getStorage('user')
+        ->load($user_id);
+      return $user instanceof UserInterface ? $user : NULL;
+    }
+    catch (\Exception $e) {
+      return NULL;
+    }
+  }
+
+  public function getDelegates(User $user): array {
+    $delegate_user_ids = $this->getSasUserRelatedDelegataire($user->id());
+    $results = [];
+    if (!empty($delegate_user_ids)) {
+      $delegate_users = $this->entityTypeManager
+        ->getStorage('user')
+        ->loadMultiple($delegate_user_ids);
+
+      foreach ($delegate_users as $user_related) {
+        $results[] = [
+          'nom' => !$user_related->get('field_sas_nom')->isEmpty() ? $user_related->get('field_sas_nom')->first()->value : '',
+          'prenom' => !$user_related->get('field_sas_prenom')->isEmpty() ? $user_related->get('field_sas_prenom')->first()->value : '',
+        ];
+      }
+    }
+
+    return $results;
   }
 
 }

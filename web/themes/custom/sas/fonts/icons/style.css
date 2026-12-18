@@ -25,6 +25,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.sas-icon-directions_walk:before {
+  content: "\e910";
+}
+.sas-icon-directions_car:before {
+  content: "\e911";
+}
 .sas-icon-calendar-input:before {
   content: "\e906";
 }

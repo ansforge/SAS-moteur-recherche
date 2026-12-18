@@ -124,7 +124,7 @@ class SasSnpController extends ControllerBase {
 
     $node_ids = [];
     $has_role_admin = FALSE;
-    if ($account->isAuthenticated()) {
+    if ($account->isAuthenticated() && $account->id() > 0) {
       if (in_array(SnpConstant::SAS_ADMINISTRATEUR, $account->getRoles())
         || in_array(SnpConstant::SAS_ADMINISTRATEUR_NATIONAL, $account->getRoles())) {
         $has_role_admin = TRUE;
@@ -181,7 +181,11 @@ class SasSnpController extends ControllerBase {
 
     return $this->redirect(
       'entity.node.canonical',
-      ['node' => $time_slots_id_node, 'back_url' => $request->query->get('back_url')]
+      [
+        'node' => $time_slots_id_node,
+        'back_url' => $request->query->get('back_url'),
+        'tab' => $request->query->get('tab'),
+      ]
     );
 
   }
@@ -306,7 +310,7 @@ class SasSnpController extends ControllerBase {
         if (isset($data_slot['repeat'])
           && !empty($data_slot['repeat'])) {
           foreach ($data_slot['repeat'] as $repeat) {
-            if (!preg_match('/^([1-7]|1)$/', $repeat)) {
+            if (!preg_match('/^[1-7]$/', $repeat)) {
               throw new BadRequestHttpException(sprintf('La valeur %s correspond pas a un jour de la semaine', $repeat));
             }
           }
@@ -408,9 +412,9 @@ class SasSnpController extends ControllerBase {
         }
         if (!empty($schedule_id) && $first_slot) {
           $node->set('field_sas_time_slot_schedule_id', $schedule_id);
+          $this->sasSnpManager->updateSnpAvailability($node);
           $node->setChangedTime(time());
           $node->save();
-          $this->sasSnpManager->updateSnpAvailability($node);
           return new JsonResponse(['schedule_id' => "$schedule_id"]);
         }
         $node->setChangedTime(time());

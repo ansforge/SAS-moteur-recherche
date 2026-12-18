@@ -1,14 +1,14 @@
 <template>
-  <ChargementProgressif />
+  <SearchPage />
 </template>
 
 <script>
-import ChargementProgressif from '@/pages/chargement-progressif/Search.page.vue';
+import SearchPage from '@/pages/search/Search.page.vue';
 
 export default {
   name: 'App',
   components: {
-    ChargementProgressif,
+    SearchPage,
   },
 };
 </script>

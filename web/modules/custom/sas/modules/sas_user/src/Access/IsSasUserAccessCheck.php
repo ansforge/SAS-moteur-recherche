@@ -40,7 +40,7 @@ class IsSasUserAccessCheck implements AccessInterface {
    */
   public function __construct(
     SasUserHelperInterface $sasUserHelper,
-    SasKeycloakPscUser $pscUser
+    SasKeycloakPscUser $pscUser,
   ) {
     $this->sasUserHelper = $sasUserHelper;
     $this->pscUser = $pscUser;

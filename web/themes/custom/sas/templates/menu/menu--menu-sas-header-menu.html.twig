@@ -32,18 +32,38 @@ We call a macro which calls itself to render the full tree.
   {% import _self as menus %}
   {% if items %}
     {% if menu_level == 0 %}
-<ul{{ attributes.addClass('resetul') }}>
-  {% else %}
-  <ul>
+      <ul {{ attributes.addClass('resetul') }}>
+    {% else %}
+      <ul>
     {% endif %}
+
     {% for item in items %}
-      <li{{ item.attributes }}>
-        {{ link(item.title, item.url) }}
+      {% set term = '' %}
+      {% if item.title == 'FAQ' %}
+        {% set term = 'faq' %}
+      {% elseif item.title == 'Espace de formation' %}
+        {% set term = 'espace_de_formation' %}
+      {% endif %}
+
+      <li {{ item.attributes }}>
+        <a
+          href="{{ item.url }}"
+          target="{{ item.url.options.attributes.target }}"
+          data-title="true"
+          data-eulerian-event="action"
+          data-eulerian-actionname="click_header"
+          data-eulerian-actionlabel="click,header,{{ term }},{{ item.title }}"
+        >
+          {{ item.title }}
+        </a>
+
         {% if item.below %}
           {{ menus.menu_links(item.below, attributes, menu_level + 1) }}
         {% endif %}
       </li>
     {% endfor %}
-  </ul>
+    </ul>
   {% endif %}
-  {% endmacro %}
+{% endmacro %}
+
+{{ attach_library('sas/eulerian-page-title') }}

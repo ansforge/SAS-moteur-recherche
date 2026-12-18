@@ -64,6 +64,10 @@ body {
   font-weight: 700;
 }
 
+.txt-bold {
+  font-weight: bold;
+}
+
 .list-flex {
   display: flex;
   align-items: center;
@@ -80,4 +84,8 @@ body {
 
 .txt-red {
   color: $sas-red6;
+}
+
+.bg-grey {
+  background-color: $sas-grey3;
 }

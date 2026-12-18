@@ -11,7 +11,8 @@ ul.search-card-list {
   list-style-type: none;
   margin-bottom: 24px;
 
-  &.item-active .search-card {
+  &.active > .search-card,
+  &.highlighted > .search-card {
     border-color: $blue7;
   }
 }
@@ -40,6 +41,15 @@ ul.search-card-list {
 
     .search-card-full-col {
       grid-column: span 3;
+    }
+  }
+
+  /**
+  * in case of cpts cards the additional info part should occupy the full width
+  */
+  &.search-card-cpts {
+    .search-card-full-col {
+      width: 100%;
     }
   }
 
@@ -189,6 +199,10 @@ ul.search-card-list {
       text-decoration: underline;
     }
   }
+
+  .cpts-flux-message {
+    font-style: italic;
+  }
 }
 
 .search-card-grid-col {
@@ -216,14 +230,38 @@ ul.search-card-list {
   }
 }
 
-.search-card-surnumerary-button {
+.search-card-button {
   .btn {
-    background-color: $blue31;
     border-radius: 50px;
     padding: 0.4rem 2rem;
     font-weight: 600;
   }
   margin-top: auto;
+}
+
+.search-card-surnumerary-button {
+  .btn {
+    background-color: $blue31;
+  }
+}
+
+.search-card-marketplace-button {
+  margin-top: torem(16);
+
+  .btn {
+    position: relative;
+    color: $blue31;
+    border-color: $blue31;
+    background-color: unset;
+  }
+
+  i {
+    font-size: torem(16);
+    position: absolute;
+    top: 50%;
+    left: torem(12);
+    transform: translateY(-50%);
+  }
 }
 
 .search-card-phone {
@@ -245,7 +283,8 @@ ul.search-card-list {
 }
 
 .search-card-header-zone,
-.search-card-address-zone {
+.search-card-address-zone,
+.search-card-cpts-info {
   > * {
     margin-inline-start: var(--sas-card--first-col--margin-inline-start);
     margin-block-start: torem(10);
@@ -320,15 +359,25 @@ ul.search-card-list {
   }
 }
 
-.cpts-link {
-  color: $blue2;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-  font-weight: 600;
+.search-card-cpts-info {
+  margin-bottom: 15px;
 }
 
-.cpts-separator {
+.cluster-link-block {
+  text-align: center;
+  margin-block-end: torem(10);
+
+  .cluster-link {
+    font-size: torem(14);
+  }
+}
+
+.cluster-link {
+  @extend .btn-link; // sass-lint:disable-line placeholder-in-extend
+  font-size: inherit;
+}
+
+.cluster-link-separator {
   border: 0;
   margin: 0;
   margin-block: var(--sas-card-icon-size);
@@ -358,10 +407,15 @@ ul.search-card-list {
       line-height: 1;
       text-decoration: none;
 
-      a {
+      button {
         display: block;
         color: $blue2;
         text-decoration: underline;
+        background: none;
+        padding: 0;
+        border: 0;
+        text-align: start;
+        letter-spacing: 0.144px;
       }
 
     }

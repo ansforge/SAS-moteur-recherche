@@ -9,7 +9,6 @@ services:
       - '@sas_structure.settings_helper'
       - '@current_route_match'
       - '@current_user'
-      - '@sas_structure.sos_medecin'
       - '@sas_snp.content_helper'
 
   sas_user_dashboard.event_subscriber:
@@ -22,6 +21,7 @@ services:
       - '@sas_keycloak.psc_user'
       - '@sas_user.effector_helper'
       - '@sas_user_settings.helper'
+      - '@entity_type.manager'
     tags:
       - {name: event_subscriber}
 

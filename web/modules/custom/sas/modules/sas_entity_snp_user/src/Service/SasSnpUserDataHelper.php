@@ -67,7 +67,7 @@ class SasSnpUserDataHelper implements SasSnpUserDataHelperInterface {
     Connection $connection,
     SasKeycloakPscUserInterface $psc_user,
     StructureHelper $structureHelper,
-    ClientEndpointPluginManager $sas_client
+    ClientEndpointPluginManager $sas_client,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->connection = $connection;

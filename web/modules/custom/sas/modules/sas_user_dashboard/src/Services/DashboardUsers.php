@@ -11,10 +11,8 @@ use Drupal\node\NodeInterface;
 use Drupal\sas_snp\Enum\SnpConstant;
 use Drupal\sas_snp\Service\AvailabilityBlockProviderInterface;
 use Drupal\sas_snp\Service\SnpContentHelper;
-use Drupal\sas_structure\Service\SosMedecinHelperInterface;
 use Drupal\sas_structure\Service\StructureHelperInterface;
 use Drupal\sas_structure\Service\StructureSettingsHelperInterface;
-use Drupal\user\UserInterface;
 
 /**
  * DashboardUsers class.
@@ -69,13 +67,6 @@ class DashboardUsers implements DashboardUserInterface {
   protected StructureSettingsHelperInterface $structureSettingsHelper;
 
   /**
-   * SOS Medecin Helper.
-   *
-   * @var \Drupal\sas_structure\Service\SosMedecinHelperInterface
-   */
-  protected SosMedecinHelperInterface $sosMedecinHelper;
-
-  /**
    * @var \Drupal\sas_snp\Service\SnpContentHelperInterface
    */
   protected $snpContentHelper;
@@ -93,8 +84,7 @@ class DashboardUsers implements DashboardUserInterface {
     StructureSettingsHelperInterface $structure_settings_helper,
     CurrentRouteMatch $currentRouteMatch,
     AccountProxyInterface $accountProxy,
-    SosMedecinHelperInterface $sos_medecin_helper,
-    SnpContentHelper $snpContentHelper
+    SnpContentHelper $snpContentHelper,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->database = $database;
@@ -103,7 +93,6 @@ class DashboardUsers implements DashboardUserInterface {
     $this->structureSettingsHelper = $structure_settings_helper;
     $this->currentRouteMatch = $currentRouteMatch;
     $this->currentUser = $accountProxy;
-    $this->sosMedecinHelper = $sos_medecin_helper;
     $this->snpContentHelper = $snpContentHelper;
   }
 
@@ -195,41 +184,6 @@ class DashboardUsers implements DashboardUserInterface {
       'email' => $email ?? '',
       'addresses' => $addresses,
     ];
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public function getSosMedecinAssociations(array $siret_list, UserInterface $user): array {
-    $association_list = [];
-
-    foreach ($siret_list as $siret) {
-      /** @var \Drupal\node\NodeInterface[] $pfg_contents */
-      $pfg_contents = $this->sosMedecinHelper->getAssociationPfg($siret);
-      if (!empty($pfg_contents)) {
-        $pfg_list = [];
-
-        foreach ($pfg_contents as $pfg_content) {
-          $pfg_list[] = [
-            'title' => $pfg_content->label(),
-            'address' => $pfg_content->get('field_address')
-              ->first()
-              ->getValue()['full_address'],
-            'telephone' => $pfg_content->get('field_telephone_fixe')->first()->getValue()['value'],
-            'link_availability_page' => $this->availabilityBlockProvider->getAvailabilityBlock($pfg_content),
-          ];
-        }
-
-        $association_list[] = [
-          'siret' => $siret,
-          'name' => reset($pfg_contents)->get('field_precision_type_eg')->value,
-          'pfg_list' => $pfg_list,
-          'settings_link' => $this->structureSettingsHelper->getSosMedecinAssociationSettingsLink($siret, $user),
-        ];
-      }
-    }
-
-    return $association_list;
   }
 
   /**

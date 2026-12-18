@@ -50,9 +50,27 @@ We call a macro which calls itself to render the full tree.
           {% endset %}
           {% if elmtype|striptags|trim == 'Lien simple' %}
             <li{{ item.attributes.addClass('menu-item', 'menu-item-noimage') }}>
-              {{ link(item.title, item.url) }}
+              {% set term = '' %}
+              {% if item.title == 'FAQ' %}
+                {% set term = 'faq' %}
+              {% elseif item.title == 'Espace de formation' %}
+                {% set term = 'espace_de_formation' %}
+              {% elseif item.title == 'Besoin d\'assistance - formulaire de contact' %}
+                {% set term = 'contact' %}
+              {% endif %}
+              <a
+                href="{{ item.url }}"
+                target="{{ item.url.options.attributes.target }}"
+                data-title="true"
+                data-eulerian-event="action"
+                data-eulerian-actionname="internal_footer"
+                data-eulerian-actionlabel="internal,footer,{{ term }},{{ item.title }}"
+              >
+                {{ item.title }}
+              </a>
             </li>
           {% else %}
+          COUCOU
             <li>
               {{ link(item.content.field_image, item.url) }}
             </li>
@@ -62,3 +80,5 @@ We call a macro which calls itself to render the full tree.
     {% endif %}
   {% endif %}
 {% endmacro %}
+
+{{ attach_library('sas/eulerian-page-title') }}

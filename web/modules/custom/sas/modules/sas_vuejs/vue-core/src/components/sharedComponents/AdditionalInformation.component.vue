@@ -1,9 +1,12 @@
 <template>
-  <div class="additional-information-wrapper" :class="triggerMode === 'title' ? 'trigger-title' : 'trigger-viewmore'">
+  <div
+    class="additional-information-wrapper"
+    :class="triggerMode === 'title' ? 'trigger-title' : 'trigger-viewmore'"
+  >
     <button
       v-if="triggerMode === 'title'"
-      type="button"
       id="accordion-additional-information"
+      type="button"
       :aria-controls="`collapse-additional-information-${cardId}`"
       :aria-expanded="!isPreview ? 'true' : 'false'"
       class="collapse-toggle vuejs-collapse-link tracking"
@@ -19,26 +22,32 @@
       </i>
     </button>
     <SlideUpDownRgaa
-      :accordion-id="`collapse-additional-information-${cardId}`"
+      :accordionId="`collapse-additional-information-${cardId}`"
       aria-labelledby="accordion-additional-information"
       :active="!isPreview"
       :duration="350"
-      :use-hidden="false"
-      :initial-height="initialHeight"
+      :useHidden="false"
+      :initialHeight
     >
       <div
+        ref="infoContainer"
         class="additional-information-text"
         :class="{ open: !isPreview && additionalInfo.length > 100 }"
-        ref="infoContainer"
       >
         <div class="additional-information-content">
-          <p v-if="isString">
-            {{ previewInfo }}
-          </p>
+          <p
+            v-if="isString"
+            v-html="$sanitize(previewInfo)"
+          />
 
           <template v-else>
             <ul class="additional-skills-list resetul">
-              <li v-for="(label, idx) in previewInfo" :key="`label-${idx}`">{{ label }}</li>
+              <li
+                v-for="(label, idx) in previewInfo"
+                :key="`label-${idx}`"
+              >
+                {{ label }}
+              </li>
             </ul>
           </template>
         </div>
@@ -52,12 +61,7 @@
           type="button"
           @click.prevent="isPreview = !isPreview"
         >
-          <template v-if="isPreview">
-            Voir plus
-          </template>
-          <template v-else>
-            Voir moins
-          </template>
+          {{ isPreview ? 'Voir plus' : 'Voir moins' }}
         </button>
       </div>
     </SlideUpDownRgaa>
@@ -97,9 +101,15 @@ export default {
 
     const previewInfo = computed(() => {
       if (isString.value) {
-        return (isPreview.value && props.additionalInfo.length > 100)
-        ? `${props.additionalInfo.slice(0, 100)}...`
-        : props.additionalInfo;
+        if (!isPreview.value) {
+          return props.additionalInfo;
+        }
+
+        const displayedString = props.additionalInfo.slice(0, 100);
+        const partsWithLineReturn = displayedString.split('<br>');
+        const isTruncated = props.additionalInfo.length > 100 || partsWithLineReturn.length > 2;
+
+        return `${partsWithLineReturn.slice(0, 2).join('<br>')} ${isTruncated ? '...' : ''}`;
       }
 
       return (isPreview.value && props.additionalInfo.length > 2)
@@ -107,10 +117,16 @@ export default {
       : props.additionalInfo;
     });
 
-    const showArrowBtn = computed(() => (
-      (isString.value && props.additionalInfo.length > 100)
-      || (!isString.value && props.additionalInfo.length > 2)
-    ));
+    const showArrowBtn = computed(() => {
+      if (isString.value) {
+        return (
+          props.additionalInfo.length > 100
+          || props.additionalInfo.split('<br>').length > 2
+        );
+      }
+
+      return props.additionalInfo.length > 2;
+    });
 
     const infoContainer = ref(null);
     const initialHeight = computed(() => Math.min(infoContainer.value?.offsetHeight ?? 0, 103).toString() || '0');

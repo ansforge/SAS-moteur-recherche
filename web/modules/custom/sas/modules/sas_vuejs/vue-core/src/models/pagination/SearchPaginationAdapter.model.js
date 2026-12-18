@@ -2,7 +2,7 @@ import PaginationAdapter from './PaginationAdapter.model';
 
 /**
  * This adapter display a list between 6 and 7 buttons depending on
- * if the currentLotNumber is 1 or equal to the totalNumberOfLots
+ * if the currentLotNumber is equal to `1`, `totalNumberOfLots` or something in between
  */
 export default class SearchPaginationAdapter extends PaginationAdapter {
   static buildButtons({
@@ -25,6 +25,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
         {
           action: actions.goBackToFirstLot.bind(null, { emit, eventName }),
           placeholderClass: 'p-first-page',
+          placeholderDataCyAttr: 'first-page-button',
           content: buttonPlaceholder(`
             <span class="sr-only">
               Retour à la première page
@@ -35,6 +36,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
         {
           action: actions.goBackToPreviousLot.bind(null, { emit, eventName }),
           placeholderClass: 'p-previous-page',
+          placeholderDataCyAttr: 'previous-page-button',
           content: buttonPlaceholder(`
             <span>
               <span>
@@ -53,6 +55,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
         {
           action: actions.goToNextLot.bind(null, { emit, eventName }),
           placeholderClass: 'p-next-page',
+          placeholderDataCyAttr: 'next-page-button',
           content: buttonPlaceholder(`
             <span>
               Page suivante
@@ -63,6 +66,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
         {
           action: actions.goToLastLot.bind(null, { emit, eventName }),
           placeholderClass: 'p-last-page',
+          placeholderDataCyAttr: 'last-page-button',
           content: buttonPlaceholder(`
             <span>
               <span class="sr-only">
@@ -79,6 +83,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
       const buildCurrentButton = () => (
         {
           placeholderClass: 'p-item p-active',
+          placeholderDataCyAttr: 'active-page-button',
           content: `
             <button type="button" disabled aria-label="Page ${currentLotNumber}" aria-current="page">
               ${currentLotNumber}
@@ -92,6 +97,7 @@ export default class SearchPaginationAdapter extends PaginationAdapter {
         {
           action: actions.goToLotOfNumber.bind(null, { targetLot: number, emit, eventName }),
           placeholderClass: 'p-item',
+          placeholderDataCyAttr: 'page-number-button',
           content: buttonPlaceholder(`
             <span class="sr-only">
               Aller à la page ${number}

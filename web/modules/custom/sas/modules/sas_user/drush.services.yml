@@ -28,3 +28,11 @@ services:
       - '@database'
     tags:
       - { name: drush.command }
+
+  sas_user.accounts.imports:
+    class: Drupal\sas_user\Commands\AccountsImport
+    arguments:
+      - '@sas_core.service'
+      - '@sas_user.account.import'
+    tags:
+      - { name: drush.command }

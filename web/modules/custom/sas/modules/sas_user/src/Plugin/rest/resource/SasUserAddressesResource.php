@@ -43,7 +43,7 @@ class SasUserAddressesResource extends SasUserDataResourceBase {
     array $serializer_formats,
     LoggerInterface $logger,
     SasEffectorHelperInterface $effector_helper,
-    SasSnpUserDataHelper $sasSnpUserDataHelper
+    SasSnpUserDataHelper $sasSnpUserDataHelper,
   ) {
     parent::__construct(
       $configuration,
@@ -61,7 +61,7 @@ class SasUserAddressesResource extends SasUserDataResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -93,7 +93,7 @@ class SasUserAddressesResource extends SasUserDataResourceBase {
     $cpts_only = in_array(
       SnpConstant::SAS_GESTIONNAIRE_STRUCTURE,
       $currentUser->getRoles()
-    );
+    ) && $idNat != $this->effectorHelper->getCurrentUserNationalId();
 
     $addresses = $this->effectorHelper->getAddresses($idNat, $cpts_only);
     $filteredAddresses = array_values(array_filter($addresses));

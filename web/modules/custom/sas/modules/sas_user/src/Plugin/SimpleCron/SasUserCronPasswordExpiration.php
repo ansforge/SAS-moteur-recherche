@@ -23,7 +23,7 @@ class SasUserCronPasswordExpiration extends AbstractCronPasswordExpiration {
       SnpConstant::SAS_GESTIONNAIRE_DE_COMPTES,
       SnpConstant::SAS_REGULATEUR_OSNP,
       SnpConstant::SAS_EFFECTEUR,
-      SnpConstant::SAS_IOA,
+      SnpConstant::SAS_SU_IOA,
       SnpConstant::SAS_GESTIONNAIRE_STRUCTURE,
       SnpConstant::SAS_DELEGATAIRE,
     ],
@@ -75,7 +75,7 @@ class SasUserCronPasswordExpiration extends AbstractCronPasswordExpiration {
     if ($checkbox_login) {
       $new_rule_regulators = static::PASSWORD_EXPIRED_RULES['6'];
       $new_rule_regulators = array_diff($new_rule_regulators, [SnpConstant::SAS_REGULATEUR_OSNP]);
-      $new_rule_regulators = array_diff($new_rule_regulators, [SnpConstant::SAS_IOA]);
+      $new_rule_regulators = array_diff($new_rule_regulators, [SnpConstant::SAS_SU_IOA]);
       $rule['6'] = $new_rule_regulators;
     }
     return $rule;

@@ -11,26 +11,59 @@
   </button>
   <!---->
 
-  <ModalWrapper v-if="open" @on-close-modal="close" title="Informations complémentaires" modal-class="modal-further-info">
+  <ModalWrapper
+    v-if="open"
+    title="Informations complémentaires"
+    modalClass="modal-further-info"
+    @on-close-modal="close"
+  >
     <div>
-      <div class="form-errors errors" v-if="errors.length">
+      <div
+        v-if="errors.length"
+        class="form-errors errors"
+      >
         <ul class="resetul">
-          <li v-for="(error, i) in errors" :key="i">
+          <li
+            v-for="(error, i) in errors"
+            :key="i"
+          >
             {{ error }}
           </li>
         </ul>
       </div>
-      <div v-if="loading" class="simple-loader-backdrop">
+      <div
+        v-if="loading"
+        class="simple-loader-backdrop"
+      >
         <RingLoader />
       </div>
       <div class="form-type-textarea">
-        <label for="edit-information" class="txt-bold-big">Ajouter des informations complémentaires :</label>
-        <p class="further information-description">Ajout d'informations complémentaires à destination de la régulation médicale</p>
-        <textarea class="form-textarea" name="edit_information_text" id="edit-information" cols="60" rows="5" v-model="text" @input="checkText" />
+        <label
+          for="edit-information"
+          class="txt-bold-big"
+        >Ajouter des informations complémentaires :</label>
+        <p class="further information-description">
+          Ajout d'informations complémentaires à destination de la régulation médicale
+        </p>
+        <textarea
+          id="edit-information"
+          v-model="text"
+          class="form-textarea"
+          name="edit_information_text"
+          cols="60"
+          rows="5"
+          @input="checkText"
+        />
       </div>
 
-      <div class="block-message" v-if="message.length">
-        <div class="wrapper-wysiwyg" v-html="message" />
+      <div
+        v-if="message.length"
+        class="block-message"
+      >
+        <div
+          class="wrapper-wysiwyg"
+          v-html="message"
+        />
       </div>
       <div class="wrapper-btn-actions">
         <button
@@ -40,12 +73,12 @@
         >
           Annuler
         </button>
-
         <button
+          type="button"
           class="btn-hightlight-outline form-submit"
+          data-cy="save-button"
           :class="{ disabled: loading }"
           :disabled="loading || !isValid"
-          type="button"
           @click="submit"
         >
           Enregistrer
@@ -62,16 +95,12 @@ import {
 } from 'vue';
 
 import { CalendarService } from '@/services';
-import { useUserDashboard } from '@/stores';
+import { useEffectorDashBoard } from '@/stores';
 
 import ModalWrapper from '@/components/sharedComponents/modals/ModalWrapper.component.vue';
 import RingLoader from '@/components/sharedComponents/loader/RingLoader.component.vue';
 
 export default {
-  emits: [
-    'update-additional-info',
-    'show-loader',
-  ],
   components: {
     ModalWrapper,
     RingLoader,
@@ -102,6 +131,10 @@ export default {
       default: false,
     },
   },
+  emits: [
+    'update-additional-info',
+    'show-loader',
+  ],
   setup(props, { emit }) {
     const open = ref(false);
     const loading = ref(false);
@@ -111,8 +144,8 @@ export default {
     const isValid = ref(false);
     const errors = reactive([]);
 
-    const userDashboardStore = useUserDashboard();
-    const isSosMedecinsChecked = computed(() => userDashboardStore.isSosMedecinsChecked);
+    const useEffectorDashBoardStore = useEffectorDashBoard();
+    const isSosMedecinsChecked = computed(() => useEffectorDashBoardStore.isSosMedecinsChecked);
 
     const isCalendar = props.source === 'calendar';
     const nodeId = computed(() => {
@@ -214,7 +247,7 @@ export default {
         try {
           await CalendarService.submitAdditionalInformationText({
             nid: nodeId.value,
-            additional_data: text.value,
+            additional_data: text.value?.replace(/\r+/g, '\n').replace(/\n+/g, '\n') || '',
             national_id: idNat.value,
           });
 

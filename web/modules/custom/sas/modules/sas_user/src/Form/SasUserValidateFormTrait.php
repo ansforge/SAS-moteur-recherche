@@ -28,6 +28,7 @@ trait SasUserValidateFormTrait {
     $this->validateRppsAdeli($form, $form_state);
     $this->validateDuplicatesReferences($form, $form_state);
     $this->validateSasTerritoires($form, $form_state);
+    $this->validateSasRoles($form_state);
 
     return parent::validateForm($form, $form_state);
   }
@@ -309,6 +310,27 @@ trait SasUserValidateFormTrait {
             $this->t("Le numéro RPPS/ADELI saisi est déjà utilisé par un autre compte effecteur sur le SAS"));
         }
       }
+    }
+  }
+
+  /**
+   * Validates the selected roles for the SAS user form.
+   *
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current form_state object.
+   */
+  protected function validateSasRoles(FormStateInterface $form_state): void {
+    $roles = array_column($form_state->getValue('role_change', []), 'target_id');
+    $isRegulateur = in_array(SnpConstant::SAS_REGULATEUR_OSNP, $roles, TRUE);
+    $isIoa = in_array(SnpConstant::SAS_SU_IOA, $roles, TRUE);
+
+    if ($isRegulateur && $isIoa) {
+      $form_state->setErrorByName(
+        'role_change',
+        $this->t(
+          'Vous ne pouvez pas sélectionner simultanément les rôles SU - (IOA ou Agent d\'accueil) et le rôle Régulateur OSNP.'
+        )
+      );
     }
   }
 

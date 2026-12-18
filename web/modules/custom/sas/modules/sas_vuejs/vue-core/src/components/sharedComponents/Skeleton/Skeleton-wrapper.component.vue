@@ -1,5 +1,8 @@
 <template>
-  <slot v-if="loading" name="loading" />
+  <slot
+    v-if="loading"
+    name="loading"
+  />
   <slot v-else />
 </template>
 

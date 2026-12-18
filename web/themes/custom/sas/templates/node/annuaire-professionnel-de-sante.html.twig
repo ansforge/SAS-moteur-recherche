@@ -78,7 +78,7 @@
   first level block override to add intermediate loader when needed
 #}
 {% block whole_content %}
-  {% if directory_page_async_perimeter == TRUE and not elements.directory_page_content_ajax %}
+  {% if directory_page_async_perimeter == TRUE and not elements.directory_page_content_ajax.interfaced %}
     <div class="directory bg-white" id="sas-directory-page-content-ajax-placeholder" data-nid="{{ node.id() }}">
       <div class="container">
 

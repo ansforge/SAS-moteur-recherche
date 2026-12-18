@@ -1,12 +1,26 @@
 <template>
   <div class="summary-grid">
-    <SafeLink class="summary-name" :link="href">{{ name }}</SafeLink>
+    <SafeLink
+      class="summary-name"
+      :link="href"
+    >
+      {{ name }}
+    </SafeLink>
     <div class="summary-infos">
       <template v-for="(info, index) in infos">
         <template v-if="info.label">
-          <span class="summary-info-label" :key="index">{{ info.label }}</span>
-          <span :class="{ 'summary-info-phone': !!info.phone }" :key="index + 1">
-            <SafeLink v-if="info.phone" :link="`tel:${info.phone}`">
+          <span
+            :key="index"
+            class="summary-info-label"
+          >{{ info.label }}</span>
+          <span
+            :key="index + 1"
+            :class="{ 'summary-info-phone': !!info.phone }"
+          >
+            <SafeLink
+              v-if="info.phone"
+              :link="`tel:${info.phone}`"
+            >
               {{ info.phone }}
             </SafeLink>
           </span>

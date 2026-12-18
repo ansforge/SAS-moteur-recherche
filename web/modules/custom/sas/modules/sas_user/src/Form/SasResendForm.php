@@ -77,7 +77,7 @@ class SasResendForm extends ConfirmFormBase {
   public function buildForm(
     array $form,
     FormStateInterface $form_state,
-    UserInterface $user = NULL
+    UserInterface $user = NULL,
   ) {
     $this->user = $user;
 

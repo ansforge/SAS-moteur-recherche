@@ -1,11 +1,19 @@
 <template>
   <div>
-    <Notification :status="notification.status" :message="notification.message">
+    <Notification
+      :status="notification.status"
+      :message="notification.message"
+    >
       Vous avez adressé un patient {{ dateLabel }} à {{ name }}, {{ recipientType }}
     </Notification>
 
     <div class="wrapper-btn-actions">
-      <button type="submit" class="btn-hightlight-outline form-submit" @click="$emit('notification-confirmed')">
+      <button
+        type="submit"
+        class="btn-hightlight-outline form-submit"
+        data-cy="close-button"
+        @click="$emit('notification-confirmed')"
+      >
         Fermer
       </button>
     </div>
@@ -45,7 +53,14 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    rdvTime: {
+      type: Object,
+      default: () => ({}),
+    },
   },
+  emits: [
+    'notification-confirmed',
+  ],
   setup(props) {
     const timeLabel = computed(() => {
       const labelSeparated = props.calendarSlotData.time
@@ -65,7 +80,7 @@ export default {
       } else if (props.type === OrientationConst.CRENEAUX) {
         dateText = `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY')} à ${timeLabel.value.startTime}`;
       } else if (props.type === OrientationConst.PLAGE) {
-        dateText = `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY')} sur la plage ${timeLabel.value.startTime} - ${timeLabel.value.endTime}`;
+        dateText = `${props.calendarSlotData.dateByTimezone.format('[le] dddd DD/MM/YY')} à ${props.rdvTime.hours}h${props.rdvTime.minutes} sur la plage ${timeLabel.value.startTime} - ${timeLabel.value.endTime}`;
       }
 
       return dateText;

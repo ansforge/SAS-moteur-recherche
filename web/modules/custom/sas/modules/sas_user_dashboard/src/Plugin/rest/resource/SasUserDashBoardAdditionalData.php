@@ -68,14 +68,14 @@ class SasUserDashBoardAdditionalData extends SasUserDataResourceBase {
    */
   public function __construct(
     array $configuration,
-          $plugin_id,
-          $plugin_definition,
+    $plugin_id,
+    $plugin_definition,
     array $serializer_formats,
     LoggerInterface $logger,
     DashboardUserInterface $dashboard,
     EntityTypeManagerInterface $entityTypeManager,
-    SasSearchIndexHelperInterface $sasSearchIndexHelper
-    ) {
+    SasSearchIndexHelperInterface $sasSearchIndexHelper,
+  ) {
     parent::__construct(
       $configuration,
       $plugin_id,
@@ -96,7 +96,7 @@ class SasUserDashBoardAdditionalData extends SasUserDataResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,

@@ -53,8 +53,8 @@ class SasTerritoryUsersDelete {
   public static function territoryUserDelete(TermInterface $term, array &$context) {
     if (!isset($context['sandbox']['progress'])) {
       $context['sandbox']['progress'] = 0;
-      $context['results']['count'] = $context['sandbox']['max'] = self::getUserUidsDeleteTerritory($term, TRUE);
-      $context['sandbox']['users'] = self::getUserUidsDeleteTerritory($term);
+      $context['results']['count'] = $context['sandbox']['max'] = static::getUserUidsDeleteTerritory($term, TRUE);
+      $context['sandbox']['users'] = static::getUserUidsDeleteTerritory($term);
     }
 
     $users = User::loadMultiple(array_slice($context['sandbox']['users'], $context['sandbox']['progress'], 50));

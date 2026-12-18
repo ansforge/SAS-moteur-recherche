@@ -50,7 +50,7 @@ services:
       - '@database'
       - '@sas_structure.helper'
       - '@path.current'
-        
+
   sas_structure.sas_structure_settings.normalizer:
     class: Drupal\sas_structure\Normalizer\SasStructureSettingsNormalizer
     arguments:
@@ -59,3 +59,11 @@ services:
       - '@entity_field.manager'
     tags:
       - { name: normalizer, priority: 2 }
+
+  sas_structure.sos_doctors_practionners_helper:
+    class: Drupal\sas_structure\Service\SosDoctorsPractionnersHelper
+    arguments:
+      - '@entity_type.manager'
+      - '@sas_structure.sos_medecin'
+      - '@sas_snp_user_data.helper'
+      - '@sas_user.effector_helper'

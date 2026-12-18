@@ -1,12 +1,28 @@
 <template>
-  <button type="button" @click="open = true" class="js-btn-open-modal-sas">
+  <button
+    type="button"
+    class="js-btn-open-modal-sas"
+    @click="open = true"
+  >
     <span class="sr-only">Supprimer l'horaire de consultation SNP</span>
-    <i class="sas-icon sas-icon-trash" aria-hidden="true" />
+    <i
+      class="sas-icon sas-icon-trash"
+      aria-hidden="true"
+      data-cy="deletion-button"
+    />
   </button>
 
-  <ModalWrapper v-if="open" @on-close-modal="close" :title="title" modal-class="modal-delete-slot">
+  <ModalWrapper
+    v-if="open"
+    :title
+    modalClass="modal-delete-slot"
+    @on-close-modal="close"
+  >
     <div>
-      <div v-if="loading" class="simple-loader-backdrop">
+      <div
+        v-if="loading"
+        class="simple-loader-backdrop"
+      >
         <div class="center-content-horizontal">
           <div class="loader-wrapper">
             <div class="lds-ring">
@@ -16,34 +32,56 @@
           </div>
         </div>
       </div>
-      <p v-if="subtitle">{{subtitle}}</p>
+      <p v-if="subtitle">
+        {{ subtitle }}
+      </p>
       <div>
         <div class="form-item radio-standard">
           <input
-            type="radio"
             id="radio-remove-recurrence"
+            v-model="picked"
+            type="radio"
             value="all"
             name="removal-radio"
-            v-model="picked"
-            :disabled="type === 'dated'">
-          <label for="radio-remove-recurrence">
-            Supprimer le créneau ou la plage pour toutes les semaines à compter du {{dateFormatted}}
+            :disabled="type === 'dated'"
+          >
+          <label
+            for="radio-remove-recurrence"
+            data-cy="recurrence-deletion-label"
+          >
+            Supprimer le créneau ou la plage pour toutes les semaines à compter du {{ dateFormatted }}
           </label>
         </div>
 
         <div class="form-item radio-standard">
-          <input type="radio" id="radio-remove-specific" value="single" name="removal-radio" v-model="picked">
+          <input
+            id="radio-remove-specific"
+            v-model="picked"
+            type="radio"
+            value="single"
+            name="removal-radio"
+          >
           <label for="radio-remove-specific">
-            Supprimer cette occurence uniquement : {{dateFormatted}}
+            Supprimer cette occurence uniquement : {{ dateFormatted }}
           </label>
         </div>
       </div>
 
       <div class="wrapper-btn-actions">
-        <button class="btn-highlight-outline btn-cancel js-btn-cancel" type="button" @click="close">
+        <button
+          type="button"
+          class="btn-highlight-outline btn-cancel js-btn-cancel"
+          @click="close"
+        >
           Annuler
         </button>
-        <button class="btn-hightlight-outline form-submit" type="button" :disabled="loading" @click="deleteSlot">
+        <button
+          class="btn-hightlight-outline form-submit"
+          type="button"
+          :disabled="loading"
+          data-cy="save-button"
+          @click="deleteSlot"
+        >
           Enregistrer
         </button>
       </div>
@@ -60,7 +98,6 @@ import ModalWrapper from '@/components/sharedComponents/modals/ModalWrapper.comp
 
 export default {
   components: { ModalWrapper },
-  emits: ['submit'],
   props: {
     date: {
       type: String,
@@ -83,6 +120,7 @@ export default {
       default: '',
     },
   },
+  emits: ['submit'],
   setup(props, { emit }) {
     const open = ref(false);
     const loading = ref(false);

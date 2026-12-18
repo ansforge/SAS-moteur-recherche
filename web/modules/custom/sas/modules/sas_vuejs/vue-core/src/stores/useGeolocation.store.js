@@ -5,7 +5,6 @@ import { ref, computed } from 'vue';
  * The store responsible of the current location of the search.
  * It exposes a geolocation object and some computed properties built from it for more clarity and ease of use
  */
-/* eslint-disable import/prefer-default-export */
 export const useGeolocationData = defineStore('geolocation', () => {
   const GEOLOCATION_TYPE = Object.freeze({
     ADDRESS: 'address',
@@ -21,6 +20,8 @@ export const useGeolocationData = defineStore('geolocation', () => {
   const geolocation = ref(window.API.location);
 
   const hasFailed = computed(() => (!geolocation.value));
+
+  const centerPoint = computed(() => ([geolocation.value?.latitude || NaN, geolocation.value?.longitude || NaN]));
 
   const streetLabel = computed(() => {
     if (hasFailed.value) return '';
@@ -52,12 +53,19 @@ export const useGeolocationData = defineStore('geolocation', () => {
     }
   });
 
+  const radiusDistance = computed(() => geolocation.value?.defaultRadius || NaN);
+
+  const isPrecise = computed(() => geolocation.value?.type === GEOLOCATION_TYPE.ADDRESS);
+
   return {
+    centerPoint,
     cityLabel,
     fullAddress,
     geolocation,
     GEOLOCATION_TYPE,
     hasFailed,
+    isPrecise,
+    radiusDistance,
     streetLabel,
   };
 });

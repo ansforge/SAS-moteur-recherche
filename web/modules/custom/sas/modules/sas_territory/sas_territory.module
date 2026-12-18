@@ -5,6 +5,7 @@
  * Contains sas_user.module.
  */
 
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\sas_user\Batch\SasTerritoryUsersDelete;
 use Drupal\sas_user\Batch\SasTerritoryUsersUpdate;
@@ -78,6 +79,17 @@ function sas_territory_taxonomy_term_insert(TermInterface $term) {
  */
 function sas_territory_taxonomy_term_update(TermInterface $term) {
   if ($term->bundle() === 'sas_territoire') {
+    if (
+      !$term->get('field_sas_departements')->isEmpty() &&
+      !$term->original->get('field_sas_departements')->isEmpty()
+    ) {
+      $new = array_column($term->get('field_sas_departements')->getValue(), 'target_id');
+      $old = array_column($term->original->get('field_sas_departements')->getValue(), 'target_id');
+
+      if (empty(array_diff($new, $old)) && empty(array_diff($old, $new))) {
+        return;
+      }
+    }
     batch_set(SasTerritoryUsersUpdate::getBatch($term));
   }
 }
@@ -90,6 +102,40 @@ function sas_territory_taxonomy_term_delete(TermInterface $term) {
     batch_set(SasTerritoryUsersDelete::getBatch($term));
     \Drupal::service('territory.manager')->synchronizeWithSasApi($term, 'delete');
   }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function sas_territory_form_taxonomy_term_sas_territoire_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $form['field_sas_territory_guid']['#disabled'] = TRUE;
+  $form['field_sas_territory_guid']['widget'][0]['value']['#description'] = t("La génération du GUID est automatique et basée sur l'intitulé du terme.<br>
+Le GUID est composé du préfixe \"TERRITORY-\" auquel sont ajoutés les 7 premiers caractères de l'intitulé du terme (sans espaces et caractères spéciaux)");
+
+  array_unshift($form['#validate'], 'sas_territory_form_validate');
+}
+
+function sas_territory_form_validate($form, FormStateInterface $form_state) {
+  if (empty($form_state->getValue('field_sas_territory_guid')[0]['value'])) {
+    /** @var \Drupal\sas_territory\Services\TerritoryManagerInterface $territory_manager */
+    $territory_manager = \Drupal::service('territory.manager');
+
+    $guid = $territory_manager->generateGUID($form_state->getValue('name')[0]['value']);
+
+    if ($territory_manager->isGuidExists($guid, $form_state->getValue('tid')[0]['value'] ?? NULL)) {
+      $form_state->setError(
+        $form['field_sas_territory_guid']['widget'][0]['value'],
+        t('GUID "%territory_guid" already exists.', ['%territory_guid' => $guid])
+      );
+    }
+
+    $form_state->setValue('field_sas_territory_guid',
+      [
+        ['value' => $guid],
+      ]
+    );
+  }
+
 }
 
 /**
