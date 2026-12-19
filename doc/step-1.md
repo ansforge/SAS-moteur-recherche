@@ -5,14 +5,24 @@ L'utilisateur renseigne les champs [Spécialité] et [Localisation]
 <img src="./img/step-1.png" height="50%" width="50%" title="Renseignement des critères de recherche" />
 
 Accès au code source (composants Vue) :
-- [{Page d'accueil}](../web/modules/custom/sas/modules/sas_vuejs/vue-core/src/components/home/HomeConnected.component.vue#L6)  
+- [{Page d'accueil}](../web/modules/custom/sas/modules/sas_vuejs/vue-core/src/components/home/HomeConnected.component.vue#L16)  
 >**[Component] SearchEngine** = composant moteur de recherche  
 ```xml
 <template>
-  <div class="sas-home-wrapper-connected" :style="backgroundImage">
+  <div
+    class="sas-home-wrapper-connected"
+    :style="backgroundImage"
+  >
     <div class="hero-banner-content">
-      <h1 class="sas-home-main-title" v-html="$sanitize(description)"></h1>
-      <h2 v-if="subDescription" class="sas-home-main-subtitle" v-html="$sanitize(subDescription)"></h2>
+      <h1
+        class="sas-home-main-title"
+        v-html="$sanitize(description)"
+      />
+      <h2
+        v-if="subDescription"
+        class="sas-home-main-subtitle"
+        v-html="$sanitize(subDescription)"
+      />
       <SearchEngine />
     </div>
   </div>
@@ -80,19 +90,36 @@ Accès au code source (composants Vue) :
   }
 ```
 
-- [{Lancement de la recherche}](../web/modules/custom/sas/modules/sas_vuejs/vue-core/src/components/chargementProgressifComponents/searchComponents/SearchEngine.component.vue#L85)  
->**[Component] SearchEngine.search()**  
+Le bouton de recherche reste désactivé tant que la spécialité compte moins de 3 caractères ou que la localisation est vide :
+```javascript
+    const searchIsDisabled = computed(() => (
+      comboboxJob?.value?.input?.length < 3
+      || comboboxLocation?.value?.input?.length === 0
+    ));
+```
+
+- [{Lancement de la recherche}](../web/modules/custom/sas/modules/sas_vuejs/vue-core/src/components/chargementProgressifComponents/searchComponents/SearchEngine.component.vue#L96)  
+>**[Component] SearchEngine.search()** = journalise la recherche (territoires du régulateur), transmet les données de mesure d'audience puis redirige vers la page de résultats  
 ```javascript
     function search() {
+      if (searchIsDisabled.value) return;
 ...
+      let regulatorTerritories = [];
+      if (userStore.currentUser.isRegulator) {
+        userStore.currentUser.territory.forEach((element) => {
+          regulatorTerritories = [...regulatorTerritories, ...Object.values(element)];
+        });
+      }
+
       const locationQuery = `/sas/recherche?text=${encodeURIComponent(comboboxJob.value.input)}&loc=${encodeURIComponent(comboboxLocation.value.input)}`;
 
       const searchType = props.source === 'header' ? 'header-search-button' : 'homepage-search-button';
       SettingService
-      .postSearchLog(searchType, regulatorTerritories)
-      .finally(() => {
-        window.location.href = locationQuery;
-      });
+        .postSearchLog(searchType, regulatorTerritories)
+        .finally(() => {
+          trackData();
+          window.location.href = locationQuery;
+        });
     }
 ```
 

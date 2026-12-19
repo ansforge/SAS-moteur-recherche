@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Logigramme - algorithme de recherche SAS</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; overflow: hidden; }
+  #wrap { position: relative; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script src="model.js"></script>
+<script>
+/*
+ * Rendu du logigramme.
+ *   render.html#full        -> diagramme complet (SVG, sans surlignage)
+ *   render.html#crop=<nom>  -> vignette de documentation (zone, surlignage et loupe)
+ */
+(function () {
+  const FONT_FAMILY = 'Helvetica, Arial, sans-serif';
+  const FONT_SIZE = 12;
+  const LINE_HEIGHT = 15;
+  const HIGHLIGHT = '#ffe680';
+  const LOUPE = { src: '../img/loupe.png', w: 433, h: 436, cx: 285, cy: 148, glass: 274 };
+
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${FONT_SIZE}px ${FONT_FAMILY}`;
+  const measure = (t) => ctx.measureText(t).width;
+  const SPACE = measure(' ');
+
+  const mode = decodeURIComponent(location.hash.slice(1)) || 'full';
+  const crop = mode.startsWith('crop=') ? MODEL.crops.find((c) => c.name === mode.slice(5)) : null;
+  const highlighted = new Set(crop?.hl ?? []);
+
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /** Découpe un texte en paragraphes de mots ; un mot est une liste de segments {t, hl} */
+  function tokenize(text) {
+    return text.split('\n').map((para) => {
+      const words = [];
+      let on = false;
+      let glue = false;
+      for (const part of para.split(/(\[\[|\]\])/)) {
+        if (part === '[[') { on = true; continue; }
+        if (part === ']]') { on = false; continue; }
+        part.split(' ').forEach((piece, i) => {
+          if (i > 0) glue = false;
+          if (!piece) return;
+          if (glue && words.length) words[words.length - 1].push({ t: piece, hl: on });
+          else words.push([{ t: piece, hl: on }]);
+          glue = true;
+        });
+        if (part.endsWith(' ')) glue = false;
+      }
+      return words;
+    });
+  }
+
+  const wordWidth = (w) => w.reduce((s, seg) => s + measure(seg.t), 0);
+
+  function wrap(text, maxWidth) {
+    const lines = [];
+    for (const words of tokenize(text)) {
+      let line = [];
+      let width = 0;
+      for (const w of words) {
+        const ww = wordWidth(w);
+        if (line.length && width + SPACE + ww > maxWidth) {
+          lines.push(line);
+          line = [];
+          width = 0;
+        }
+        width += (line.length ? SPACE : 0) + ww;
+        line.push(w);
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function textBlock(node) {
+    const maxWidth = node.type === 'dia' ? node.w * 0.6 : node.type === 'small' ? node.w : node.w - 16;
+    const lines = wrap(node.text, maxWidth);
+    const top = node.y - (lines.length * LINE_HEIGHT) / 2;
+    let out = '';
+    lines.forEach((line, li) => {
+      const baseline = top + li * LINE_HEIGHT + FONT_SIZE - 1;
+      const lineText = line.map((w) => w.map((s) => s.t).join('')).join(' ');
+      const lineWidth = measure(lineText);
+      let x = node.x - lineWidth / 2;
+      if (highlighted.has(node.id)) {
+        line.forEach((w, wi) => {
+          w.forEach((seg, si) => {
+            const segW = measure(seg.t);
+            const nextIsHl = si < w.length - 1 ? w[si + 1].hl : (wi < line.length - 1 && line[wi + 1][0].hl);
+            if (seg.hl) {
+              const extra = si === w.length - 1 && nextIsHl ? SPACE : 0;
+              out += `<rect x="${(x - 1).toFixed(1)}" y="${(baseline - FONT_SIZE + 1).toFixed(1)}" width="${(segW + extra + 2).toFixed(1)}" height="${FONT_SIZE + 3}" fill="${HIGHLIGHT}"/>`;
+            }
+            x += segW;
+          });
+          x += SPACE;
+        });
+      }
+      out += `<text x="${node.x}" y="${baseline.toFixed(1)}" text-anchor="middle">${esc(lineText)}</text>`;
+    });
+    return out;
+  }
+
+  function shape(n) {
+    const x = n.x - n.w / 2;
+    const y = n.y - n.h / 2;
+    switch (n.type) {
+      case 'start':
+      case 'end':
+        return `<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="12" ry="12" fill="#fff" stroke="#000"/>`;
+      case 'note':
+        return `<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" fill="#fafafa" stroke="#000" stroke-dasharray="5 3"/>`;
+      case 'dia':
+      case 'small':
+        return `<polygon points="${n.x},${y} ${n.x + n.w / 2},${n.y} ${n.x},${y + n.h} ${x},${n.y}" fill="#fff" stroke="#000"/>`;
+      default:
+        return `<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" fill="#fff" stroke="#000"/>`;
+    }
+  }
+
+  function edge(e) {
+    const pts = e.pts.map((p) => p.join(',')).join(' ');
+    const arrow = e.arrow === false ? '' : ' marker-end="url(#arrow)"';
+    const dash = e.dashed ? ' stroke-dasharray="5 3"' : '';
+    return `<polyline points="${pts}" fill="none" stroke="#000"${dash}${arrow}/>`;
+  }
+
+  const vb = crop ? [crop.x, crop.y, crop.w, crop.h] : [0, 0, MODEL.width, MODEL.height];
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}" height="${vb[3]}" viewBox="${vb.join(' ')}" font-family="${FONT_FAMILY}" font-size="${FONT_SIZE}">`;
+  svg += '<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#000"/></marker></defs>';
+  svg += `<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff"/>`;
+  svg += '<g stroke-width="1">' + MODEL.edges.map(edge).join('') + '</g>';
+  // Formes d'abord, puis loupes (vignettes uniquement), puis surlignage et texte : le texte reste lisible sur la loupe
+  svg += '<g>' + MODEL.nodes.map(shape).join('') + '</g>';
+  if (crop) {
+    svg += '<g>' + crop.loupes.map((l) => {
+      const k = l.cd / LOUPE.glass;
+      const x = l.cx - LOUPE.cx * k;
+      const y = l.cy - LOUPE.cy * k;
+      // Rotation autour du centre du verre (0 = manche vers le bas à gauche)
+      return `<image href="${LOUPE.src}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(LOUPE.w * k).toFixed(1)}" height="${(LOUPE.h * k).toFixed(1)}" transform="rotate(${l.rot ?? 0} ${l.cx} ${l.cy})"/>`;
+    }).join('') + '</g>';
+  }
+  svg += '<g>' + MODEL.nodes.map(textBlock).join('') + '</g>';
+  svg += '</svg>';
+
+  const wrapEl = document.getElementById('wrap');
+  wrapEl.style.width = `${vb[2]}px`;
+  wrapEl.style.height = `${vb[3]}px`;
+  wrapEl.innerHTML = svg;
+})();
+</script>
+</body>
+</html>
