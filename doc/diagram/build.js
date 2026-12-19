@@ -62,13 +62,32 @@ function screenshot(hash, width, height, out) {
   console.log(`  ${path.relative(process.cwd(), out)}`);
 }
 
+/**
+ * Cadre d'affichage du SVG intégré au README : le diagramme complet défile verticalement
+ * dans une zone de hauteur limitée (le PNG lié donne la vue complète).
+ */
+const README_FRAME = { width: MODEL.width, height: 600 };
+
 function buildSvg() {
   const dom = browser(['--dump-dom', `${RENDER_URL}#full`]);
   // Correspondance non gourmande : le script de rendu contient lui aussi la chaîne "</svg>"
   const match = dom.match(/<svg[\s\S]*?<\/svg>/);
   if (!match) throw new Error('SVG introuvable dans le DOM rendu.');
+  const { width, height } = README_FRAME;
+  const framed = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    `  <foreignObject width="100%" height="100%">`,
+    '    <div xmlns="http://www.w3.org/1999/xhtml">',
+    `      <style>.scrollable { overflow-y: scroll; max-height: ${height}px; } .scrollable > svg { display: block; width: 100%; height: auto; }</style>`,
+    `      <div class="scrollable">${match[0]}</div>`,
+    '    </div>',
+    '  </foreignObject>',
+    '</svg>',
+    '',
+  ].join('\n');
   const out = path.join(IMG_DIR, `${BASENAME}.svg`);
-  fs.writeFileSync(out, `<?xml version="1.0" encoding="UTF-8"?>\n${match[0]}\n`, 'utf8');
+  fs.writeFileSync(out, framed, 'utf8');
   console.log(`  ${path.relative(process.cwd(), out)}`);
 }
 
