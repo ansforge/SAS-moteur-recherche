@@ -41,7 +41,7 @@ class EffectorRppsAdeliMigration extends DrushCommands {
   public function __construct(
     SasEffectorHelperInterface $effector_helper,
     SasCsvFileInterface $csv_file,
-    SasCoreServiceInterface $sasCoreService
+    SasCoreServiceInterface $sasCoreService,
   ) {
     parent::__construct();
     $this->effectorHelper = $effector_helper;

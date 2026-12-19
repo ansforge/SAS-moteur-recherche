@@ -1,34 +1,40 @@
 <template>
-  <div class="consultation-table">
+  <div
+    class="consultation-table"
+    data-cy="card-agenda"
+  >
     <div class="wrapper availabilities-calendar">
       <SnpCalendarSection
         :currentPage
-        :day-val="showAll ? columns[0].slots : columns[0].slots.slice(0, limitCount)"
-        :day-name="columns[0].label"
-        :current-data="{}"
-        :loading="loading"
+        :dayVal="showAll ? columns[0].slots : columns[0].slots.slice(0, limitCount)"
+        :dayName="columns[0].label"
+        :currentData="{}"
+        :loading
         @open-modal-orientation="$emit('open-modal-orientation', $event)"
       />
       <SnpCalendarSection
         :currentPage
-        :day-val="showAll ? columns[1].slots : columns[1].slots.slice(0, limitCount)"
-        :day-name="columns[1].label"
-        :current-data="{}"
-        :loading="loading"
+        :dayVal="showAll ? columns[1].slots : columns[1].slots.slice(0, limitCount)"
+        :dayName="columns[1].label"
+        :currentData="{}"
+        :loading
         @open-modal-orientation="$emit('open-modal-orientation', $event)"
       />
       <SnpCalendarSection
         :currentPage
-        :day-val="showAll ? columns[2].slots : columns[2].slots.slice(0, limitCount)"
-        :day-name="columns[2].label"
-        :current-data="{}"
-        :loading="loading"
+        :dayVal="showAll ? columns[2].slots : columns[2].slots.slice(0, limitCount)"
+        :dayName="columns[2].label"
+        :currentData="{}"
+        :loading
         @open-modal-orientation="$emit('open-modal-orientation', $event)"
       />
     </div>
 
     <!-- View more Section if exists -->
-    <div v-if="showMoreSlots" class="view-more-wrapper">
+    <div
+      v-if="showMoreSlots"
+      class="view-more-wrapper"
+    >
       <button
         v-if="!showAll"
         class="btn-link"
@@ -54,12 +60,15 @@
 import {
  ref, computed, onMounted,
 } from 'vue';
+
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import updateLocale from 'dayjs/plugin/updateLocale';
 
-import SnpCalendarSection from '@/components/searchComponents/listViewComponents/SnpCalendarSection.component.vue';
+import isEmpty from 'lodash.isempty';
+
+import SnpCalendarSection from '@/components/shared/SnpCalendarSection.vue';
 
 import { UserService } from '@/services';
 import { useUserData } from '@/stores';
@@ -71,6 +80,7 @@ dayjs.extend(isoWeek);
 dayjs.extend(updateLocale);
 
 export default {
+  components: { SnpCalendarSection },
   props: {
     loading: {
       type: Boolean,
@@ -92,7 +102,6 @@ export default {
   emits: [
     'open-modal-orientation',
   ],
-  components: { SnpCalendarSection },
   setup(props) {
     const limitCount = ref(2);
     const showAll = ref(false);
@@ -128,8 +137,10 @@ export default {
     const showMoreSlots = computed(() => columns.value.some((col) => col.slots.length > limitCount.value));
 
     onMounted(async () => {
-      const res = await UserService.getCurrentUser();
-      userDataStore.setCurrentUser(res);
+      if (isEmpty(userDataStore.currentUser)) {
+        const res = await UserService.getCurrentUser();
+        userDataStore.setCurrentUser(res);
+      }
     });
 
     return {

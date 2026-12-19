@@ -13,6 +13,8 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\sas_core\SasCoreServiceInterface;
 use Drupal\sas_snp\Enum\SnpConstant;
 use Drupal\sas_snp\SnpService;
+use Drupal\sas_structure\Enum\StructureConstant;
+use Drupal\sas_user\Service\SasAccountLayoutHelper;
 use Drupal\sas_user\Service\SasUserHelperInterface;
 use Drupal\sas_user_dashboard\Services\DashboardUserInterface;
 use Drupal\user\Entity\Role;
@@ -72,6 +74,11 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
   protected SasCoreServiceInterface $sasService;
 
   /**
+   * @var \Drupal\sas_user\Service\SasAccountLayoutHelper
+   */
+  protected SasAccountLayoutHelper $sasAccountLayoutHelper;
+
+  /**
    * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
    * @param array $configuration
    * @param string $plugin_id
@@ -87,6 +94,7 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
     $instance->accountProxy = $container->get('current_user');
     $instance->userHelper = $container->get('sas_user.helper');
     $instance->sasService = $container->get('sas_core.service');
+    $instance->sasAccountLayoutHelper = $container->get('sas_user.account_layout_helper');
 
     return $instance;
   }
@@ -95,6 +103,10 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
    * {@inheritdoc}
    */
   public function build() {
+
+    if ($this->accountProxy->isAnonymous()) {
+      return NULL;
+    }
 
     $user = $this->accountProxy;
     $dashboard = $dashboard_gestionnaire = $dashboard_delegataire = $adding_delegataire = '';
@@ -115,6 +127,7 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
         ],
       ])->toRenderable();
 
+    /** @var \Drupal\user\UserInterface $user_storage */
     $user_storage = $this->entityTypeManager->getStorage('user')
       ->load($user->id());
 
@@ -137,10 +150,11 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
       'user.logout', [], [
         'attributes' => [
           'class' => 'logout',
+          'data-cy' => 'disconnect-button',
         ],
       ])->toRenderable();
 
-    if (in_array(SnpConstant::SAS_EFFECTEUR, $user->getRoles())) {
+    if ($this->sasAccountLayoutHelper->hasDashboardLink($user_storage)) {
       $dashboard = Link::createFromRoute($this->t('Mon espace personnel'),
         'sas_user_dashboard.root', [], [
           'attributes' => [
@@ -149,7 +163,11 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
         ])->toRenderable();
     }
 
-    if (in_array(SnpConstant::SAS_GESTIONNAIRE_STRUCTURE, $user->getRoles())) {
+    if (in_array(SnpConstant::SAS_GESTIONNAIRE_STRUCTURE, $user->getRoles())
+      && (!$user_storage->get(StructureConstant::CPTS_USER_FIELD_NAME)->isEmpty()
+        || !$user_storage->get(StructureConstant::CDS_USER_FIELD_NAME)->isEmpty()
+      )
+    ) {
       $dashboard_gestionnaire = Link::createFromRoute($this->t('Vos structures liées'),
         'sas_user_dashboard.gestionnaire_de_structure', ['user' => $user->id()], [
           'attributes' => [
@@ -222,6 +240,13 @@ class YourAccount extends BlockBase implements ContainerFactoryPluginInterface {
    */
   public function getCacheContexts() {
     return Cache::mergeContexts(parent::getCacheContexts(), ['user']);
+  }
+
+  public function getCacheTags() {
+    return Cache::mergeTags(
+      parent::getCacheTags(),
+      [sprintf('user:%d', $this->accountProxy->id())]
+    );
   }
 
   /**

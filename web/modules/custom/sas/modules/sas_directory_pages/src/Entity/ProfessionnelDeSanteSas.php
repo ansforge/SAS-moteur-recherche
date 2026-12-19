@@ -3,8 +3,8 @@
 namespace Drupal\sas_directory_pages\Entity;
 
 use Drupal\sante_directory_pages\Entity\ProfessionnelDeSante;
-use Drupal\sas_directory_pages\Entity\Feature\AggregatorLinkInterface;
 use Drupal\sas_directory_pages\Entity\Feature\AggregLinkTrait;
+use Drupal\sas_directory_pages\Entity\Feature\AggregatorLinkInterface;
 use Drupal\sas_directory_pages\Entity\Feature\SasSnpHelperInterface;
 use Drupal\sas_directory_pages\Entity\Feature\SasSnpHelperTrait;
 use Drupal\sas_user\Enum\SasUserConstants;

@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import { ApiPlugin } from '@/plugins';
-import DashboardClass from '@/services/dashboard.service';
+import DashboardService from '@/services/dashboard.service';
 import {
   SAS_API,
   SAS_API_CONFIG,
@@ -14,15 +14,15 @@ dayjs.extend(utc);
 
 export default class CalendarClass {
   static getScheduleId() {
-    return window?.API?.['time-slot-schedule']?.schedule_id ? Number(window?.API?.['time-slot-schedule']?.schedule_id) : null;
+    return window.API?.['time-slot-schedule']?.schedule_id ? Number(window.API?.['time-slot-schedule']?.schedule_id) : null;
   }
 
   static getNodeId() {
-    return window?.API?.['time-slot-schedule']?.node_id || null;
+    return window.API?.['time-slot-schedule']?.node_id || null;
   }
 
   static isCentreDeSante() {
-    return window?.API?.['time-slot-schedule']?.is_cds || null;
+    return window.API?.['time-slot-schedule']?.is_cds || null;
   }
 
   /**
@@ -58,7 +58,7 @@ export default class CalendarClass {
     }
 
     // get-slots-by-schedule endpoint get value in res instead of schedule endpoint
-    return config.context !== 'calendar' ? res?.data : res?.data?.data;
+    return config.context !== 'calendar' ? res?.data : res?.data?.data ?? [];
   }
 
   static async getAllSlotsByScheduleIds(config = {}) {
@@ -131,7 +131,7 @@ export default class CalendarClass {
    * @returns {Object}
    */
   static async submitAdditionalInformationText(params) {
-    const token = await DashboardClass.getDrupalToken();
+    const token = await DashboardService.getDrupalToken();
 
     try {
       const res = await ApiPlugin.post(

@@ -53,7 +53,7 @@ class SasSosDoctorsInterfaced extends SasResourceBase {
     LoggerInterface $logger,
     SosDoctorsIsInterfacedHelper $sosDoctorsIsInterfacedHelper,
     SosMedecinHelper $sosMedecinHelper,
-    SasSearchIndexHelperInterface $sasSearchIndexHelper
+    SasSearchIndexHelperInterface $sasSearchIndexHelper,
   ) {
     parent::__construct(
       $configuration,
@@ -72,7 +72,7 @@ class SasSosDoctorsInterfaced extends SasResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -124,6 +124,9 @@ class SasSosDoctorsInterfaced extends SasResourceBase {
    */
   private function saveSiret(string $siret): Response {
 
+    if (strlen($siret) > 14) {
+      $siret = substr($siret, 1);
+    }
     // Save siret in sas_siret_interfaced table.
     try {
       $this->sosDoctorsIsInterfacedHelper->save($siret);
@@ -131,7 +134,7 @@ class SasSosDoctorsInterfaced extends SasResourceBase {
     catch (\Exception $e) {
       return new JsonResponse(
         [
-          'code' => Response::HTTP_INTERNAL_SERVER_ERROR,
+          'code' => Response::HTTP_CONFLICT,
           'message' => 'the siret number exists',
         ],
         Response::HTTP_INTERNAL_SERVER_ERROR

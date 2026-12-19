@@ -10,15 +10,7 @@ export default class ScheduleFormatModelClass {
       'Vendredi',
       'Samedi',
     ];
-    this.daysTableISO = [
-      'dimanche',
-      'lundi',
-      'mardi',
-      'mercredi',
-      'jeudi',
-      'vendredi',
-      'samedi',
-    ];
+    this.daysTableISO = this.daysTable.map((day) => day.toLowerCase());
     this.frenchOrder = [1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0]; // two arr trick :)
     this.startingDayIndex = 0;
     this.currentDate = new Date();
@@ -35,45 +27,46 @@ export default class ScheduleFormatModelClass {
     return this.currentDay;
   }
 
-   getCurrentHour() {
-     this.currentHour = parseInt(this.currentDate.toLocaleString('fr-FR', {
-         hour: '2-digit',
-         hour12: false,
-         timeZone: this.timezone.value,
-       }), 10);
-     return this.currentHour;
-   }
+  getCurrentHour() {
+    this.currentHour = parseInt(this.currentDate.toLocaleString('fr-FR', {
+      hour: '2-digit',
+      hour12: false,
+      timeZone: this.timezone.value,
+    }), 10);
+    return this.currentHour;
+  }
 
-   getCurrentMinute() {
-     this.currentMinute = parseInt(this.currentDate.toLocaleString('fr-FR', {
-         minute: '2-digit',
-         hour12: false,
-         timeZone: this.timezone.value,
-       }), 10);
-     return this.currentMinute;
-   }
+  getCurrentMinute() {
+    this.currentMinute = parseInt(this.currentDate.toLocaleString('fr-FR', {
+      minute: '2-digit',
+      hour12: false,
+      timeZone: this.timezone.value,
+    }), 10);
+    return this.currentMinute;
+  }
 
-   getCurrentTime() {
-     this.currentTime = this.getCurrentHour() + ((this.getCurrentMinute < 10 ? '0' : '') + this.getCurrentMinute());
-     return this.currentTime;
-   }
+  getCurrentTime() {
+    this.currentTime = this.getCurrentHour() + ((this.getCurrentMinute < 10 ? '0' : '') + this.getCurrentMinute());
+    return this.currentTime;
+  }
 
-   getCurrentTimeInt() {
+  getCurrentTimeInt() {
     this.currentTimeInt = parseInt(this.getCurrentTime(), 10);
     return this.currentTimeInt;
-   }
+  }
 
-   getStartingDayIndex() {
+  getStartingDayIndex() {
     this.startingDayIndex = this.frenchOrder.indexOf(this.daysTableISO.indexOf(this.getCurrentDay()));
     return this.startingDayIndex;
-   }
+  }
 
-   getFormatScheduleData(currentHoraires, open, nextTime, nextTimeMsg) {
+  getFormatScheduleData(currentHoraires, open, nextTime, nextTimeMsg) {
     this.currentHoraires = currentHoraires;
     this.open = open;
     this.nextTime = nextTime;
     this.nextTimeMsg = nextTimeMsg;
     this.result = {};
+
     if (this.currentHoraires && this.currentHoraires.length) {
       this.horaireTable = [];
       this.horaireTableOrdered = [];
@@ -182,12 +175,14 @@ export default class ScheduleFormatModelClass {
         }
       }
     }
-   this.result = {
-     horaireTraite: this.horaireTableOrdered,
-     open: this.open,
-     nextTime: this.nextTime,
-     nextTimeMsg: this.nextTimeMsg,
-   };
-   return this.result;
-   }
+
+    this.result = {
+      horaireTraite: this.horaireTableOrdered,
+      open: this.open,
+      nextTime: this.nextTime,
+      nextTimeMsg: this.nextTimeMsg,
+    };
+
+    return this.result;
+  }
 }

@@ -18,18 +18,13 @@ export default () => {
     county_number: user.county_number,
     territory: user.territory,
     territory_api_id: user.territory_api_id,
-    current_user_timezone: user.current_user_timezone,
-    rpps_adeli: user.rpps_adeli,
   });
 
   /**
    * @description Get if the user is connected as a pro sante connect user
    * @returns {boolean}
    */
-  const isPscUser = () => {
-    const isPscUserCookie = cookie.getCookie('sas_authenticated_ps');
-    return !!isPscUserCookie;
-  };
+  const isPscUser = () => !!cookie.getCookie('sas_authenticated_ps');
 
   /**
    * @description get the current user and map it

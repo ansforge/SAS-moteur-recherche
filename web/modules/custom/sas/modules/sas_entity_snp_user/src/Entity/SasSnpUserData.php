@@ -2,11 +2,13 @@
 
 namespace Drupal\sas_entity_snp_user\Entity;
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\ContentEntityBase;
 use Drupal\Core\Entity\EntityStorageException;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\sas_directory_pages\Entity\HealthInstitutionSas;
 use Drupal\sas_entity_snp_user\Enum\SnpUserDataConstant;
 use Drupal\sas_user\Enum\SasUserConstants;
 
@@ -38,6 +40,11 @@ use Drupal\sas_user\Enum\SasUserConstants;
  * )
  */
 class SasSnpUserData extends ContentEntityBase implements SasSnpUserDataInterface {
+
+  private const PARTICIPATION_VIA_TO_INDEX = [
+    SnpUserDataConstant::SAS_PARTICIPATION_MY_MSP,
+    SnpUserDataConstant::SAS_PARTICIPATION_MY_CPTS,
+  ];
 
   /**
    * {@inheritdoc}
@@ -97,29 +104,7 @@ class SasSnpUserData extends ContentEntityBase implements SasSnpUserDataInterfac
 
     $fields['settings_updated'] = BaseFieldDefinition::create('changed')
       ->setDescription(t("Store last settings update date"))
-      ->setDefaultValue(time())
       ->setRequired(TRUE);
-
-    $fields['user_type'] = BaseFieldDefinition::create('list_string')
-      ->setLabel(t('User type'))
-      ->setDescription(t('The User type of the sas_snp_user_data entity.'))
-      ->setSettings([
-        'allowed_values' => [
-          '1' => 'drupal users',
-          '2' => 'psc users',
-        ],
-      ])
-      ->setDefaultValue('2');
-
-    $fields['cgu_accepted'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Cgu accepted'))
-      ->setDescription(t('A Cgu accepted of the sas_snp_user_data entity.'))
-      ->setDefaultValue(FALSE);
-
-    $fields['date_accept_cgu'] = BaseFieldDefinition::create('timestamp')
-      ->setLabel(t('Date accept cgu'))
-      ->setDescription(t('The Date accept cgu of the sas_snp_user_data entity.'))
-      ->setDefaultValue(0);
 
     return $fields;
   }
@@ -142,26 +127,7 @@ class SasSnpUserData extends ContentEntityBase implements SasSnpUserDataInterfac
       ->getStorage('node')
       ->loadMultiple($userPlaces);
 
-    if (
-      (
-        $this->participation_sas_via->value == SnpUserDataConstant::SAS_PARTICIPATION_MY_MSP ||
-        $this->original->participation_sas_via->value == SnpUserDataConstant::SAS_PARTICIPATION_MY_MSP
-      ) &&
-      $this->structure_finess->value != $this->original->structure_finess->value
-    ) {
-      $structuresFiness = array_filter([
-        $this->structure_finess->value,
-        $this->original->structure_finess->value,
-      ]);
-
-      $structures = $this->entityTypeManager()
-        ->getStorage('node')
-        ->loadByProperties([
-          'field_identifiant_finess' => $structuresFiness,
-        ]);
-
-      $nodesToReindex = array_merge($nodesToReindex, $structures);
-    }
+    $this->addStructureNodeToReindex($nodesToReindex);
 
     /** @var \Drupal\node\Entity\Node $node */
     foreach ($nodesToReindex as $node) {
@@ -179,7 +145,45 @@ class SasSnpUserData extends ContentEntityBase implements SasSnpUserDataInterfac
         }
       }
 
+      if ($node instanceof HealthInstitutionSas) {
+        $insee_codes = $node->getInterventionCityInseeList();
+        if (!empty($insee_codes)) {
+          $tags = [];
+          foreach ($insee_codes as $insee_code) {
+            $tags[] = sprintf('cpts:insee:%s', $insee_code);
+          }
+          Cache::invalidateTags($tags);
+        }
+      }
+
       \Drupal::service('sas_search_index.helper')->indexSpecificItem($node->id());
+    }
+  }
+
+  private function addStructureNodeToReindex(array &$nodesToReindex): void {
+    if (
+      (
+        in_array($this->participation_sas_via->value, self::PARTICIPATION_VIA_TO_INDEX)
+        || in_array($this->original->participation_sas_via->value, self::PARTICIPATION_VIA_TO_INDEX)
+      ) &&
+      $this->structure_finess->value != $this->original->structure_finess->value
+    ) {
+      $structuresFiness = array_filter([
+        $this->structure_finess->value,
+        $this->original->structure_finess->value,
+      ]);
+
+      if (empty($structuresFiness)) {
+        return;
+      }
+
+      $structures = $this->entityTypeManager()
+        ->getStorage('node')
+        ->loadByProperties([
+          'field_identifiant_finess' => $structuresFiness,
+        ]);
+
+      $nodesToReindex = array_merge($nodesToReindex, $structures);
     }
   }
 

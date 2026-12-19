@@ -132,4 +132,15 @@ interface SasUserHelperInterface {
    */
   public function getUserData(?string $user_id): mixed;
 
+  /**
+   * Get specified account territories.
+   *
+   * @param \Drupal\Core\Session\AccountInterface $user
+   *   Drupal account.
+   *
+   * @return array
+   *   Codes.
+   */
+  public function getUserTerritories(UserInterface $user): array;
+
 }

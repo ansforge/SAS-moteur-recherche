@@ -21,7 +21,7 @@ class PageContentAjaxController extends ControllerBase {
     $render_array = $view_builder->view($node, 'full');
 
     // We pass info about the rendering context.
-    $render_array['directory_page_content_ajax'] = TRUE;
+    $render_array['directory_page_content_ajax']['interfaced'] = TRUE;
 
     $response = new AjaxResponse();
     $response->addCommand(new ReplaceCommand('#sas-directory-page-content-ajax-placeholder', $render_array));

@@ -23,12 +23,18 @@
             <span>
               {{ textForIcon }}
             </span>
-            <i aria-hidden="true" :class="buttonInfo.content" />
+            <i
+              aria-hidden="true"
+              :class="buttonInfo.content"
+            />
           </span>
         </template>
         <template v-else>
           <span class="sr-only">{{ buttonInfo.altText }}</span>
-          <i aria-hidden="true" :class="buttonInfo.content" />
+          <i
+            aria-hidden="true"
+            :class="buttonInfo.content"
+          />
         </template>
       </template>
     </button>

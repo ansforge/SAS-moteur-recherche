@@ -29,7 +29,7 @@ class PreprocessEmailMsSante extends PreprocessHandlerBase {
   const MS_SANTE_EMAIL_DISPLAY_ROLES = [
     SnpConstant::SAS_ADMINISTRATEUR,
     SnpConstant::SAS_ADMINISTRATEUR_NATIONAL,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
     SnpConstant::SAS_REGULATEUR_OSNP,
   ];
 

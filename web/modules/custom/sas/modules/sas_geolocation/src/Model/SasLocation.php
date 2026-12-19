@@ -108,6 +108,13 @@ final class SasLocation {
   private string $type;
 
   /**
+   * InseeCode of location.
+   *
+   * @var string|null
+   */
+  private ?string $inseeCode;
+
+  /**
    * Create new location based on array corresponding to SasLocation properties.
    *
    * @param array $data

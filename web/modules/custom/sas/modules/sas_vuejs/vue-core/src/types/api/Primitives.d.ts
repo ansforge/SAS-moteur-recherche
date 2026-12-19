@@ -18,7 +18,7 @@ export interface User {
 }
 
 
-export interface FilterDictionnary {
+export interface FilterDictionary {
     itm_convention_type_number: string[];
 
     itm_establishment_types: Map<string, string>;

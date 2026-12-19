@@ -47,6 +47,21 @@ trait SasUserFieldsFormTrait {
       $element['role_change']['widget']['sas_referent_territorial']['#states'] = $territorial_states;
     }
 
+    if ($element['role_change']['widget']['sas_ioa'] ?? NULL) {
+      $element['role_change']['widget']['sas_ioa']['#states'] = [
+        'disabled' => [
+          ':input[id="edit-role-change-sas-regulateur-osnp"]' => ['checked' => TRUE],
+        ],
+      ];
+    }
+    if ($element['role_change']['widget']['sas_regulateur_osnp'] ?? NULL) {
+      $element['role_change']['widget']['sas_regulateur_osnp']['#states'] = [
+        'disabled' => [
+          [':input[id="edit-role-change-sas-ioa"]' => ['checked' => TRUE]],
+        ],
+      ];
+    }
+
     return $element;
   }
 
@@ -281,7 +296,9 @@ trait SasUserFieldsFormTrait {
     }
 
     if (in_array(SnpConstant::SAS_GESTIONNAIRE_STRUCTURE, $roles)) {
-      $structures_values = array_filter(array_column($form_state->getValue('field_sas_attach_structures', []), 'target_id'));
+
+      $structures = \Drupal::service('sas_user.account_forms_helper')->getStrucuresValues($form_state);
+      $structures_values = array_column($structures, 'value');
       if (!empty($structures_values)) {
         $fiches_structures = $this->nodeStorage->loadMultiple($structures_values);
         foreach ($fiches_structures as $structure) {

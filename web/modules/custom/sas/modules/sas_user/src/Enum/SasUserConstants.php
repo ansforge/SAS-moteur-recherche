@@ -22,7 +22,7 @@ final class SasUserConstants {
 
   const SAS_REGULATOR_OSNP_ROLE = 'sas_regulateur_osnp';
 
-  const SAS_IOA_ROLE = 'sas_ioa';
+  const SAS_SU_IOA_ROLE = 'sas_ioa';
 
   const SAS_STRUCT_MANAGER_ROLE = 'sas_gestionnaire_de_structure';
 
@@ -35,6 +35,8 @@ final class SasUserConstants {
   const SAS_TEST_EDITEUR_LRM = 'sas_test_editeur_lrm';
 
   const SAS_DRUPAL_API = 'sas_drupal_api';
+
+  const ANONYMOUS = 'anonymous';
 
 
   /**
@@ -78,7 +80,7 @@ final class SasUserConstants {
   public static function getRegulatorRoles(): array {
     return [
       self::SAS_REGULATOR_OSNP_ROLE,
-      self::SAS_IOA_ROLE,
+      self::SAS_SU_IOA_ROLE,
     ];
   }
 

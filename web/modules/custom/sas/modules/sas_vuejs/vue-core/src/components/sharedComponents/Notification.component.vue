@@ -1,5 +1,8 @@
 <template>
-  <div class="notice-wrapper" :class="currentView">
+  <div
+    class="notice-wrapper"
+    :class="currentView"
+  >
     <div
       :class="[
         { 'notice-error': status === 'error' },
@@ -8,8 +11,15 @@
       ]"
       v-bind="roleNotificationElem"
     >
-      <p v-if="message" class="notice-message" v-html="$sanitize(message)" />
-      <p v-else class="notice-message">
+      <p
+        v-if="message"
+        class="notice-message"
+        v-html="$sanitize(message)"
+      />
+      <p
+        v-else
+        class="notice-message"
+      >
         <slot />
       </p>
     </div>

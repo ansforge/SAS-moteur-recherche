@@ -2,11 +2,21 @@
 
 namespace Drupal\sas_user\Plugin\rest\resource;
 
+use Drupal\Component\Plugin\Exception\PluginException;
 use Drupal\Core\Entity\EntityStorageException;
+use Drupal\Core\Session\AccountProxy;
 use Drupal\rest\ModifiedResourceResponse;
+use Drupal\sas_api_client\Plugin\ClientEndpointPluginManager;
 use Drupal\sas_entity_snp_user\Entity\SasSnpUserData;
+use Drupal\sas_entity_snp_user\Enum\SnpUserDataConstant;
+use Drupal\sas_entity_snp_user\Service\SasPractitionerSettingsHelper;
 use Drupal\sas_entity_snp_user\Service\SasSnpUserDataHelper;
+use Drupal\sas_keycloak\Service\SasKeycloakUser;
+use Drupal\sas_structure\Enum\StructureConstant;
+use Drupal\sas_user\EffectorNationalIdTrait;
 use Drupal\sas_user\Service\SasEffectorHelperInterface;
+use Drupal\sas_user\Service\SasStructureManagerHelper;
+use Drupal\user\Entity\User;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,7 +35,10 @@ use Symfony\Component\HttpFoundation\Response;
  *   }
  * )
  */
+#[\AllowDynamicProperties]
 class SasUserSettingsResource extends SasUserDataResourceBase {
+
+  use EffectorNationalIdTrait;
 
   /**
    * SAS effector helper.
@@ -41,6 +54,42 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
    */
   protected SasSnpUserDataHelper $sasSnpUserDataHelper;
 
+  /**
+   * @var \Drupal\sas_api_client\Plugin\ClientEndpointPluginManager
+   */
+  protected ClientEndpointPluginManager $sasApiClientService;
+
+  /**
+   * @var \Drupal\sas_entity_snp_user\Service\SasPractitionerSettingsHelper
+   */
+  protected SasPractitionerSettingsHelper $sasPractitionerSettingsHelper;
+
+  /**
+   * @var \Drupal\Core\Session\AccountProxy
+   */
+  private AccountProxy $currentUser;
+
+  /**
+   * @var \Drupal\sas_user\Service\SasStructureManagerHelper
+   */
+  protected SasStructureManagerHelper $sasStructureManager;
+
+  /**
+   * Constructs a Drupal\rest\Plugin\ResourceBase object.
+   *
+   * @param array $configuration
+   *   A configuration array containing information about the plugin instance.
+   * @param string $plugin_id
+   *   The plugin_id for the plugin instance.
+   * @param mixed $plugin_definition
+   *   The plugin implementation definition.
+   * @param array $serializer_formats
+   *   The available serialization formats.
+   * @param \Psr\Log\LoggerInterface $logger
+   *   A logger instance.
+   *
+   * @SuppressWarnings(PHPMD.ExcessiveParameterList)
+   */
   public function __construct(
     array $configuration,
     $plugin_id,
@@ -48,7 +97,12 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
     array $serializer_formats,
     LoggerInterface $logger,
     SasEffectorHelperInterface $sasEffectorHelper,
-    SasSnpUserDataHelper $sasSnpUserDataHelper
+    SasSnpUserDataHelper $sasSnpUserDataHelper,
+    ClientEndpointPluginManager $sasApiClientService,
+    SasPractitionerSettingsHelper $sasPractitionerSettingsHelper,
+    AccountProxy $current_user,
+    SasKeycloakUser $sas_keycloak_user,
+    SasStructureManagerHelper $sas_structure_manager_helper,
   ) {
     parent::__construct(
       $configuration,
@@ -60,13 +114,18 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
 
     $this->sasEffectorHelper = $sasEffectorHelper;
     $this->sasSnpUserDataHelper = $sasSnpUserDataHelper;
+    $this->sasApiClientService = $sasApiClientService;
+    $this->sasPractitionerSettingsHelper = $sasPractitionerSettingsHelper;
+    $this->currentUser = $current_user;
+    $this->sasKeycloakUser = $sas_keycloak_user;
+    $this->sasStructureManagerHelper = $sas_structure_manager_helper;
   }
 
   public static function create(
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -75,7 +134,12 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
       $container->getParameter('serializer.formats'),
       $container->get('logger.factory')->get('rest'),
       $container->get('sas_user.effector_helper'),
-      $container->get('sas_snp_user_data.helper')
+      $container->get('sas_snp_user_data.helper'),
+      $container->get('sas_api_client.service'),
+      $container->get('sas_practitioner_settings.helper'),
+      $container->get('current_user'),
+      $container->get('sas_keycloak.user'),
+      $container->get('sas_user.structure_manager_helper')
     );
   }
 
@@ -120,7 +184,13 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
    *   Returns SAS effector settings data.
    */
   public function post(SasSnpUserData $entity): Response {
-    return $this->persistEntity($entity, Response::HTTP_CREATED);
+    return $this->persistEntity(
+      $entity,
+      $this->getUserEmail($entity),
+      $entity->get('participation_sas_via')?->value === SnpUserDataConstant::SAS_PARTICIPATION_MY_SOS_MEDECIN
+        ? $this->getSosStructureManagerEmails($entity)
+        : []
+    );
   }
 
   /**
@@ -142,13 +212,26 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
       TRUE,
       FALSE
     );
+    $oldEntity = clone $entity;
 
     if (!empty($entity)) {
       foreach ($data as $key => $value) {
         $entity->set($key, $value);
       }
 
-      return $this->persistEntity($entity, Response::HTTP_OK);
+      $structureManagerEmails = [];
+      if ((int) $oldEntity->get('participation_sas_via')?->value === SnpUserDataConstant::SAS_PARTICIPATION_MY_SOS_MEDECIN) {
+        $structureManagerEmails['old'] = $this->getSosStructureManagerEmails($oldEntity);
+      }
+      if ((int) $entity->get('participation_sas_via')?->value === SnpUserDataConstant::SAS_PARTICIPATION_MY_SOS_MEDECIN) {
+        $structureManagerEmails['new'] = $this->getSosStructureManagerEmails($entity);
+      }
+
+      return $this->persistEntity(
+        $entity,
+        $this->getUserEmail($entity),
+        $structureManagerEmails
+      );
     }
 
     return new JsonResponse(
@@ -165,13 +248,17 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
    *
    * @param \Drupal\sas_entity_snp_user\Entity\SasSnpUserData $entity
    *   Created or updated entity.
-   * @param int $code
-   *   HTTP request code.
+   * @param string|null $userEmail
+   * @param array $structureManagerEmails
    *
    * @return \Symfony\Component\HttpFoundation\Response
    *   Returns HTTP response.
    */
-  private function persistEntity(SasSnpUserData $entity, int $code): Response {
+  private function persistEntity(
+    SasSnpUserData $entity,
+    string $userEmail = NULL,
+    array $structureManagerEmails = ['old' => NULL, 'new' => NULL],
+  ): Response {
     $violations = $entity->validate();
 
     if ($violations->count() > 0) {
@@ -187,19 +274,52 @@ class SasUserSettingsResource extends SasUserDataResourceBase {
       return new JsonResponse($errors, Response::HTTP_BAD_REQUEST);
     }
 
+    $entity->set('settings_updated', time());
+
     try {
+      $this->sasPractitionerSettingsHelper->saveToSasApi($entity, $userEmail, $structureManagerEmails);
       $entity->save();
-      return new ModifiedResourceResponse($entity, $code);
+      return new ModifiedResourceResponse($entity, Response::HTTP_OK);
     }
-    catch (EntityStorageException $e) {
+    catch (PluginException | EntityStorageException $e) {
       return new JsonResponse(
-        [
-          'code' => Response::HTTP_INTERNAL_SERVER_ERROR,
-          'message' => $e->getMessage(),
-        ],
-        Response::HTTP_INTERNAL_SERVER_ERROR
+        $e->getMessage(),
+        $e instanceof EntityStorageException ? Response::HTTP_FAILED_DEPENDENCY : $e->getCode()
       );
     }
+  }
+
+  private function getUserEmail(SasSnpUserData $entity): ?string {
+    $userEmail = $this->currentUser->getEmail();
+    if (empty($userEmail)) {
+      $idNat = $entity->get('user_id')->value;
+      $prefixed_nat_id = $this->getNationalIdWithPrefix($idNat);
+      $userEmail = $this->sasKeycloakUser->getUserEmailFromKeycloak($prefixed_nat_id);
+    }
+
+    return $userEmail;
+  }
+
+  private function getSosStructureManagerEmails(SasSnpUserData $entity): array {
+    $structureManagerEmails = [];
+
+    $siret = $entity->get('siret')->value;
+    if (empty($siret)) {
+      return [];
+    }
+    $users = $this->sasStructureManagerHelper->findStructureManagersByStructureId($siret, StructureConstant::STRUCTURE_TYPE_SOS_MEDECIN);
+    if (empty($users)) {
+      return [];
+    }
+
+    foreach ($users as $user) {
+      if (!$user instanceof User) {
+        continue;
+      }
+      $structureManagerEmails[] = $user->getEmail();
+    }
+
+    return $structureManagerEmails;
   }
 
 }

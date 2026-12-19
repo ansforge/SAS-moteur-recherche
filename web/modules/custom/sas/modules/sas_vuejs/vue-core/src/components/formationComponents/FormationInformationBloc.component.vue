@@ -2,8 +2,8 @@
   <div class="formation-bloc-info d-flex">
     <i
       v-for="(icon, idx) in currentIcons"
-      :class="`fa-solid fa-${icon.icon_name}`"
       :key="`fas-icon-${idx}`"
+      :class="`fa-solid fa-${icon.icon_name}`"
     />
     <div v-html="$sanitize(currentText)" />
   </div>

@@ -2,11 +2,11 @@
   <ul class="pagination-bloc">
     <PaginationButton
       v-for="(element, idx) in paginationButtonConfigFiltered"
-      :class="element.class"
       :key="`pagination-button-${idx}`"
-      :button-info="element"
-      :current-page="currentPage"
-      :total-pages="totalPages"
+      :class="element.class"
+      :buttonInfo="element"
+      :currentPage
+      :totalPages
       @update-current-page="updateCurrentDisplayedLot"
     />
   </ul>

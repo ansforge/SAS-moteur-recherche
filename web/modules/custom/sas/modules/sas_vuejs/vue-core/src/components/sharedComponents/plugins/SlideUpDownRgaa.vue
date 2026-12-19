@@ -1,9 +1,9 @@
 <template>
   <div
     :id="accordionId"
-    :style='style'
-    :aria-labelledby="ariaLabelledby"
     ref="container"
+    :style="style"
+    :aria-labelledby="ariaLabelledby"
     @transitionend="onTransitionEnd"
   >
     <slot />

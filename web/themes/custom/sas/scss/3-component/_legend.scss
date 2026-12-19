@@ -36,6 +36,13 @@
     }
   }
 
+  .chip-cpts-slots {
+    width: torem(6);
+    height: torem(15);
+    margin-right: torem(12);
+    background-color: $sas-green16;
+  }
+
   .legend-modalities {
     display: contents;
 

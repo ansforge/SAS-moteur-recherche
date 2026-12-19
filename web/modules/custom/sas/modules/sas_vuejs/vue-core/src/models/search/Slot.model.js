@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 import dayjs from 'dayjs';
 
 import 'dayjs/locale/fr';
@@ -6,6 +5,8 @@ import isoWeek from 'dayjs/plugin/isoWeek';
 import isToday from 'dayjs/plugin/isToday';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
+import toObject from 'dayjs/plugin/toObject';
+
 import SNP_CONST from '@/const/snp.const';
 
 dayjs.locale('fr');
@@ -13,6 +14,7 @@ dayjs.extend(isoWeek);
 dayjs.extend(isToday);
 dayjs.extend(timezone);
 dayjs.extend(utc);
+dayjs.extend(toObject);
 
 export default class SlotModel {
   constructor(
@@ -79,18 +81,21 @@ export default class SlotModel {
         'mm',
       )}`;
     }
+
+    this.isCptsSlot = currentSlot.isCptsSlot;
   }
 
   // handle all rules for CSS class for a slot
   getSlotClass = (user, isFromSchedulePage) => (
     !isFromSchedulePage
-    ? [
+      ? [
         this.#getRdvClass(),
         this.#getClassIsToday(),
         this.#getInactiveCLass(user, isFromSchedulePage),
         this.#getSlotClass(isFromSchedulePage),
+        this.isCptsSlot ? 'cpts-slot' : '',
       ]
-    : [
+      : [
         this.#getSlotClass(isFromSchedulePage),
         this.#getBookedSlotBackground(),
       ]
@@ -112,12 +117,11 @@ export default class SlotModel {
   };
 
   // inactive class disable click
-  #getInactiveCLass = (user) => ((!user.isRegulateurOSNPorIOA || this.isAggregator)
+  #getInactiveCLass = (user) => ((!user.isRegulator || this.isAggregator)
     ? 'slot-inactive'
     : '');
 
   // slot class of schedule or other page
-  // eslint-disable-next-line class-methods-use-this
   #getSlotClass = (isFromSchedulePage) => (isFromSchedulePage ? 'slotBox' : 'availabilities-slot');
 
   // fetch if a plage is full or creneau is booked
@@ -125,17 +129,16 @@ export default class SlotModel {
     if (
       (
         this.max_patients !== -1 && this.orientation_count === this.max_patients
-        )
+      )
       || (
         this.max_patients === -1 && this.orientation_count === 1
-        )
-      ) {
+      )
+    ) {
       return 'slot-is-full';
     }
     return '';
   };
 
-  // eslint-disable-next-line class-methods-use-this
   #getAggregSlotData = (slotItem) => {
     const currentDateStart = slotItem.start
       ? dayjs(slotItem.start).utc()
@@ -157,10 +160,10 @@ export default class SlotModel {
       modalities: slotItem.consultation_type || slotItem.consultationTypes || [],
       schedule: {},
       slot_reservation_link: slotItem.slot_reservation_link || slotItem.reservationLink || '',
+      isCptsSlot: slotItem.isCptsSlot ?? false,
     };
   };
 
-  // eslint-disable-next-line class-methods-use-this
   #getSnpSlotData = (slotItem) => ({
     id: slotItem.id || null,
     type: slotItem.type || '',
@@ -204,8 +207,8 @@ export default class SlotModel {
     const dateString = dateSlot ? dateSlot.split('T') : [];
 
     const dateLabel = dateString.length > 0
-        ? dateString[0]
-        : dayjs().utc().format('YYYY-MM-DD');
+      ? dateString[0]
+      : dayjs().utc().format('YYYY-MM-DD');
     const slotHour = timeVal.slice(0, -2);
     const slotMinute = timeVal.slice(-2);
 
@@ -235,8 +238,8 @@ export default class SlotModel {
     const dateSlot = this.type === 'recurring' ? this.real_date : this.date;
     const startDateString = dateSlot ? dateSlot.split('T') : [];
     const startDateLabel = startDateString.length > 0
-        ? startDateString[0]
-        : dayjs().utc().format('YYYY-MM-DD');
+      ? startDateString[0]
+      : dayjs().utc().format('YYYY-MM-DD');
     const slotStartHour = this.startHours.slice(0, -2);
     const slotStartMinute = this.startHours.slice(-2);
     let startDate = dayjs(`${startDateLabel} ${slotStartHour}:${slotStartMinute}`).utc(

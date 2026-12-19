@@ -50,11 +50,11 @@ class SasUserSosDoctorList extends SasUserDataResourceBase {
    * */
   public function __construct(
     array $configuration,
-          $plugin_id,
-          $plugin_definition,
+    $plugin_id,
+    $plugin_definition,
     array $serializer_formats,
     LoggerInterface $logger,
-    SasDashboardSosDoctors $sasDashboardSosDoctors
+    SasDashboardSosDoctors $sasDashboardSosDoctors,
   ) {
     parent::__construct(
       $configuration,
@@ -72,8 +72,9 @@ class SasUserSosDoctorList extends SasUserDataResourceBase {
   public static function create(
     ContainerInterface $container,
     array $configuration,
-          $plugin_id,
-          $plugin_definition) {
+    $plugin_id,
+    $plugin_definition,
+  ) {
     return new static(
       $configuration,
       $plugin_id,
@@ -137,7 +138,7 @@ class SasUserSosDoctorList extends SasUserDataResourceBase {
     }
     $data = [
       'userId' => $user_id,
-      'list' => [$association_list],
+      'list' => $association_list,
     ];
 
     return new JsonResponse($data);

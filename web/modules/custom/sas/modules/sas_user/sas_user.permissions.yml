@@ -13,6 +13,11 @@ view sas delegation:
 resend sas welcome email:
   title: 'resend sas welcome email'
   description: 'Resend SAS welcome email with link to reset password.'
+
+toggle sas user statut:
+  title: 'toggle sas user statut'
+  description: 'Edit statut users.'
+
 add sas regulator synchronisation error entities:
   title: 'Create new SAS regulator synchronisation error entities'
 

@@ -1,7 +1,16 @@
 services:
-  territory.sas_api.command:
+  sas_territory.sas_api.command:
     class: Drupal\sas_territory\Commands\SasApiTerritorySyncCommand
     arguments:
       - '@entity_type.manager'
     tags:
       - { name: drush.command }
+
+  sas_territory.guid.generate:
+    class: Drupal\sas_territory\Commands\GuidGenerationCommand
+    arguments:
+      - '@sas_core.service'
+      - '@entity_type.manager'
+      - '@territory.manager'
+    tags:
+      - { name: drush.command}

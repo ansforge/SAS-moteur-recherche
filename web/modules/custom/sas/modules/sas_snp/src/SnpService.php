@@ -94,7 +94,7 @@ class SnpService {
     SnpContentHelperInterface $snpContentHelper,
     SasAvailabilityManager $availabilityManager,
     SnpUnavailabilityHelper $sasSnpUnavailabilityHelper,
-    SasStructureManagerHelper $sasStructureManagerHelper
+    SasStructureManagerHelper $sasStructureManagerHelper,
   ) {
     $this->sasApiClientService = $sas_api_client_service;
     $this->entityTypeManager = $entity_type_manager;

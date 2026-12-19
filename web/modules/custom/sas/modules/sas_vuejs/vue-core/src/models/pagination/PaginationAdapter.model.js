@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 export default class PaginationAdapter {
   /**
    * Construct an array of objects containing HTML content and the action for each button.

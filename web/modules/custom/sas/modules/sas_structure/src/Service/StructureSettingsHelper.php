@@ -7,7 +7,6 @@ use Drupal\Core\Link;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\node\NodeInterface;
 use Drupal\sas_structure\Entity\SasStructureSettings;
-use Drupal\sas_structure\Enum\StructureConstant;
 use Drupal\user\UserInterface;
 
 /**
@@ -59,7 +58,7 @@ class StructureSettingsHelper implements StructureSettingsHelperInterface {
     EntityTypeManagerInterface $entity_type_manager,
     StructureHelperInterface $structure_helper,
     SosMedecinHelperInterface $sos_medecin_helper,
-    AccountProxyInterface $account
+    AccountProxyInterface $account,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->structureHelper = $structure_helper;
@@ -122,33 +121,6 @@ class StructureSettingsHelper implements StructureSettingsHelperInterface {
   /**
    * {@inheritDoc}
    */
-  public function getSosMedecinAssociationSettingsLink(string $siret, UserInterface $user): ?array {
-
-    // Check if siret correspond to a SOS Médecin association.
-    if (!$this->sosMedecinHelper->isSosMedecinAssociation($siret)) {
-      return NULL;
-    }
-
-    // Build settings edit link.
-    return Link::createFromRoute('Editer les paramètres', 'entity.sas_structure_settings.sos_medecin.edit',
-      [
-        'siret' => $siret,
-      ],
-      [
-        'attributes' => [
-          'class' => 'use-ajax btn-highlight js-btn-open-modal-sas',
-          'data-dialog-type' => 'modal',
-          'data-dialog-options' => '{"dialogClass": "modal-sas"}',
-        ],
-        'query' => [
-          'user_id' => $user->id(),
-        ],
-      ])->toRenderable();
-  }
-
-  /**
-   * {@inheritDoc}
-   */
   public function getSosMedecinSettingsUrl(string $siret, UserInterface $user): ?string {
 
     // Check if siret correspond to a SOS Médecin association.
@@ -186,30 +158,6 @@ class StructureSettingsHelper implements StructureSettingsHelperInterface {
     // Check if given structure node is part of attached structure for current user.
     $attached_structures = $current_user->get('field_sas_attach_structures')->getValue();
     return array_search($structure_node->id(), array_column($attached_structures, 'target_id')) !== FALSE;
-  }
-
-  /**
-   * {@inheritDoc}
-   */
-  public function checkSosMedecinSettingsUpdateAccess(string $siret): bool {
-    $current_user = $this->entityTypeManager->getStorage('user')->load($this->account->id());
-
-    if (!$this->sosMedecinHelper->isSosMedecinAssociation($siret)) {
-      return FALSE;
-    }
-
-    // If no user or attached structure data found.
-    if (
-      empty($current_user) ||
-      !$current_user->hasField(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME) ||
-      $current_user->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->isEmpty()
-    ) {
-      return FALSE;
-    }
-
-    // Check if given structure node is part of attached structure for current user.
-    $siret_list = $current_user->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->getValue();
-    return array_search($siret, array_column($siret_list, 'value')) !== FALSE;
   }
 
 }

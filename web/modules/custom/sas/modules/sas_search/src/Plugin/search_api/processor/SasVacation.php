@@ -3,10 +3,16 @@
 namespace Drupal\sas_search\Plugin\search_api\processor;
 
 use Drupal\node\Entity\Node;
+use Drupal\sas_directory_pages\Entity\EntiteGeographiqueSas;
+use Drupal\sas_directory_pages\Entity\ProfessionnelDeSanteSas;
+use Drupal\sas_entity_snp_user\Service\SasSnpUserDataHelper;
 use Drupal\sas_snp\Enum\SnpConstant;
+use Drupal\sas_structure\Enum\StructureConstant;
+use Drupal\sas_structure\Service\SosDoctorsIsInterfacedHelper;
 use Drupal\search_api\Datasource\DatasourceInterface;
 use Drupal\search_api\Item\ItemInterface;
 use Drupal\search_api\Processor\ProcessorProperty;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Sas vacation processor.
@@ -23,6 +29,31 @@ use Drupal\search_api\Processor\ProcessorProperty;
  * )
  */
 class SasVacation extends SasProcessorBase {
+
+  /**
+   * @var \Drupal\sas_entity_snp_user\Service\SasSnpUserDataHelper
+   */
+  private SasSnpUserDataHelper $effectorSettingsHelper;
+
+  /**
+   * @var \Drupal\sas_structure\Service\SosDoctorsIsInterfacedHelper
+   */
+  private SosDoctorsIsInterfacedHelper $sosDoctorInterfacedHelper;
+
+  public static function create(
+    ContainerInterface $container,
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+  ) {
+    $processor = parent::create($container, $configuration, $plugin_id,
+      $plugin_definition);
+
+    $processor->effectorSettingsHelper = $container->get('sas_snp_user_data.helper');
+    $processor->sosDoctorInterfacedHelper = $container->get('sas_structure.sos_doctors_interfaced_helper');
+
+    return $processor;
+  }
 
   /**
    * {@inheritdoc}
@@ -67,11 +98,11 @@ class SasVacation extends SasProcessorBase {
     $entity = $item->getOriginalObject()->getEntity();
 
     // Only for node.
-    if (!$entity instanceof Node) {
+    if (!$entity instanceof Node || !$this->snpContentHelper->isSupportSasSnpEntity($entity)) {
       return;
     }
 
-    if (!$this->snpContentHelper->isSupportSasSnpEntity($entity)) {
+    if ($this->isInterfacedEntity($entity)) {
       return;
     }
 
@@ -107,6 +138,28 @@ class SasVacation extends SasProcessorBase {
       $field_sas_vacation_start->addValue($vacation_start);
       $field_sas_vacation_end->addValue($vacation_end);
     }
+  }
+
+  private function isInterfacedEntity($entity) {
+    $is_interfaced = FALSE;
+
+    if ($entity instanceof ProfessionnelDeSanteSas) {
+      $id_nat = $entity->getNationalId();
+      if (!empty($id_nat)) {
+        $is_interfaced = !$this->effectorSettingsHelper->hasEditorSlotDisabled($id_nat['id']);
+      }
+    }
+
+    if ($entity instanceof EntiteGeographiqueSas && $entity->isSosDoctorPlace()) {
+      $siret = $entity->getSiret();
+      if (!empty($siret)) {
+        $is_interfaced = $this->sosDoctorInterfacedHelper->isSosDoctorsInterfaced(
+          $entity->get(StructureConstant::SIRET_FIELD_NAME)->value
+        );
+      }
+    }
+
+    return $is_interfaced;
   }
 
 }

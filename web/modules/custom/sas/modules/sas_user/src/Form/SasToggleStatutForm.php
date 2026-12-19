@@ -71,7 +71,7 @@ class SasToggleStatutForm extends ConfirmFormBase {
       $this->user->activate();
     }
     $this->user->save();
-    $this->messenger()->addStatus($this->t('Le compte %user a été $state',
+    $this->messenger()->addStatus($this->t('Le compte %user a été %state',
       ['%user' => $this->user->getEmail(), '%state' => $this->user->isActive() ? 'activé' : 'bloqué']));
 
   }

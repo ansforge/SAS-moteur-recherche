@@ -135,9 +135,10 @@ class AvailabilityBlock extends BlockBase implements ContainerFactoryPluginInter
    *
    * @SuppressWarnings(PHPMD.ExcessiveParameterList)
    */
-  public function __construct(array $configuration,
-  $plugin_id,
-  $plugin_definition,
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
     RouteMatchInterface $route_match,
     EntityTypeManager $entity_type_manager,
     SnpService $sas_snp_manager,
@@ -146,7 +147,7 @@ class AvailabilityBlock extends BlockBase implements ContainerFactoryPluginInter
     SasKeycloakPscUserInterface $psc_user,
     CurrentPathStack $current_path,
     SnpContentHelperInterface $snpContentHelper,
-    SasEffectorHelperInterface $sasEffectorHelper
+    SasEffectorHelperInterface $sasEffectorHelper,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->routeMatch = $route_match;

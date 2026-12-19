@@ -48,7 +48,7 @@ class SasUserInfoResource extends SasUserDataResourceBase {
     array $serializer_formats,
     LoggerInterface $logger,
     SasStructureManagerHelper $sasStructureManagerHelper,
-    SasUserHelperInterface $userHelper
+    SasUserHelperInterface $userHelper,
   ) {
     parent::__construct(
       $configuration,
@@ -66,7 +66,7 @@ class SasUserInfoResource extends SasUserDataResourceBase {
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
@@ -91,14 +91,17 @@ class SasUserInfoResource extends SasUserDataResourceBase {
   public function get(Request $request): JsonResponse {
     $response = new CacheableJsonResponse();
     $cacheableMetadata = new CacheableMetadata();
-    $cacheableMetadata->addCacheContexts(['user']);
+    $cacheableMetadata->addCacheContexts([
+      'user',
+      'url.query_args:userId',
+    ]);
     $response->addCacheableDependency($cacheableMetadata);
 
     $user_id = $request->get('userId');
     $user = $this->userHelper->getUserData($user_id);
 
     if (empty($user)) {
-      return $response->setStatusCode(Response::HTTP_NOT_FOUND);
+      return $response->setStatusCode(Response::HTTP_BAD_REQUEST);
     }
 
     // Gestion des cas ou le user n'a pas de compte drupal
@@ -116,6 +119,7 @@ class SasUserInfoResource extends SasUserDataResourceBase {
         'id_nat' => $user->field_sas_rpps_adeli->value,
         'email' => $user->getEmail(),
         'isSosManager' => $is_sos_manager,
+        'roles' => $user->getRoles(),
       ],
       SasKeycloakPscUser::class => [
         'uid' => NULL,
@@ -123,6 +127,7 @@ class SasUserInfoResource extends SasUserDataResourceBase {
         'id_nat' => $user->getPscIdNat(),
         'email' => $user->get('email'),
         'isSosManager' => $is_sos_manager,
+        'roles' => NULL,
       ],
       ProfessionnelDeSanteSas::class => [
         'uid' => NULL,
@@ -130,6 +135,7 @@ class SasUserInfoResource extends SasUserDataResourceBase {
         'id_nat' => $user->getNationalIdAsString(),
         'email' => NULL,
         'isSosManager' => $is_sos_manager,
+        'roles' => NULL,
       ],
       default => [],
     });

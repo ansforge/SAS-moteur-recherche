@@ -6,7 +6,6 @@
  * @param {import('leaflet')} _.L
  * @param {import('vue').Ref<import('leaflet').Map>} _.map
  */
-// eslint-disable-next-line import/prefer-default-export
 export const useLeafletMap = ({ L, map }) => {
   const layers = new Map();
 
@@ -37,19 +36,25 @@ export const useLeafletMap = ({ L, map }) => {
   const drawBluePoint = ({
     latitude, longitude, streetLabel, cityLabel,
   }) => {
-    if (!map.value || !latitude || !longitude) return;
+    if (!map.value || !latitude || !longitude) {
+      console.warn("Can't draw blue point. Parameters are invalid");
+      return;
+    }
 
     deleteBluePoint();
 
     const bluePoint = L.divIcon({
-      class: 'leaflet-marker-icon',
+      className: 'sas-address-position-marker',
       iconSize: null,
     });
 
     const streetDiv = `<div class="address-label">${streetLabel}</div>`;
-    const cityDiv = `<div class="adrress-postcode-city">${cityLabel}</div>`;
+    const cityDiv = `<div class="address-postcode-city">${cityLabel}</div>`;
 
-    const adressLabelContent = `
+    const popup = L.popup({
+      maxWidth: 250,
+      closeButton: false,
+    }).setContent(`
     <div class="card-popup">
       <div class="popup--wrapper">
         <div class="popup--content">
@@ -59,25 +64,16 @@ export const useLeafletMap = ({ L, map }) => {
         ${cityLabel ? cityDiv : ''}
       </div>
     </div>
-    `;
+    `);
 
-    // eslint-disable-next-line new-cap
-    const popup = new L.popup({
-      maxWidth: 250,
-      closeButton: false,
-    }).setContent(adressLabelContent);
-
-    // eslint-disable-next-line new-cap
-    const bluePointMarker = new L.marker(
+    const bluePointMarker = L.marker(
       [latitude, longitude],
-      { icon: bluePoint },
+      {
+        icon: bluePoint,
+      },
     ).bindPopup(popup).addTo(map.value);
 
     layers.set('blue-point', bluePointMarker);
-
-    // eslint-disable-next-line no-underscore-dangle
-    const customBluePoint = bluePointMarker._icon;
-    customBluePoint.className = `sas-address-position-marker ${customBluePoint.className}`;
   };
 
   const deleteBluePoint = () => {
@@ -100,7 +96,6 @@ export const useLeafletMap = ({ L, map }) => {
     } = map.value.getCenter();
 
     // We artificially reduce the radius size to avoid the circle to touch the border of the map
-    // eslint-disable-next-line no-mixed-operators
     const radius = computeRadiusOfCircleThatFitTheMap(map.value) * (marginPercentage / 100) / 1000;
 
     drawCircleInMap({ latitude, longitude, radius });

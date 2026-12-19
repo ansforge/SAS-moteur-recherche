@@ -32,7 +32,6 @@ import { ComboboxAccessibility } from '@/models';
  * @param {Function} _.displayResultList - You should use `this` in the body of your function to manipulate the inner state returned by this composable
  * @param {shortCircuit} _.beforeGetResultList - The function called just before fetching for results (can serve to short circuit it)
  */
-// eslint-disable-next-line import/prefer-default-export
 export function useCombobox({
   emit,
   inputHandler,
@@ -62,8 +61,8 @@ export function useCombobox({
   self.displayList = displayResultList
     ? displayResultList.bind(self)
     : (() => {
-    self.listIsVisible.value = true;
-  });
+      self.listIsVisible.value = true;
+    });
 
   self.hideList = () => {
     self.listIsVisible.value = false;
@@ -86,6 +85,13 @@ export function useCombobox({
 
   /** @type { AbortController } */
   let abortController;
+
+  self.reset = () => {
+    self.clearInput();
+    self.hideList();
+    self.result.value = null;
+  };
+
   const beforeGetResultListBinded = beforeGetResultList.bind(self);
 
   async function getResultList() {

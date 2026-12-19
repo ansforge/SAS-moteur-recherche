@@ -59,7 +59,7 @@ class SasStructureSettingsPopinForm extends FormBase {
     EntityTypeManagerInterface $entity_type_manager,
     SasSearchIndexHelperInterface $sas_search_index_helper,
     StructureSettingsHelperInterface $structure_settings_helper,
-    SosMedecinHelperInterface $sos_medecin_helper
+    SosMedecinHelperInterface $sos_medecin_helper,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->sasSearchIndexHelper = $sas_search_index_helper;
@@ -307,15 +307,6 @@ class SasStructureSettingsPopinForm extends FormBase {
     $access_result = !empty($structure_node) && $this->structureSettingsHelper->checkSettingsUpdateAccess($structure_node)
       ? AccessResult::allowed()
       : AccessResult::forbidden();
-
-    // Specific access control for SOS Medecin settings.
-    if ($route_match->getRouteName() === 'entity.sas_structure_settings.sos_medecin.edit') {
-      $siret = $route_match->getParameter('siret');
-
-      $access_result = !empty($siret) && $this->structureSettingsHelper->checkSosMedecinSettingsUpdateAccess($siret)
-        ? AccessResult::allowed()
-        : AccessResult::forbidden();
-    }
 
     return $access_result->cachePerUser();
   }

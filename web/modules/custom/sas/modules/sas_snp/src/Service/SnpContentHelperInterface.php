@@ -53,6 +53,15 @@ interface SnpContentHelperInterface {
   public function getSnpContentUrl(NodeInterface $node): ?string;
 
   /**
+   * Give back url for SNP content depending on content type.
+   *
+   * @param \Drupal\node\NodeInterface $node
+   *
+   * @return string
+   */
+  public function getBackUrl(NodeInterface $node): string;
+
+  /**
    * Check access to calendar page.
    *
    * @param \Drupal\node\NodeInterface $node

@@ -51,7 +51,7 @@ class SasSolrCptsQueryManager extends SasSolrQueryBase implements SasSolrCptsQue
     CacheBackendInterface $cache,
     LoggerChannelFactoryInterface $logger_factory,
     RequestStack $request_stack,
-    TransliterationInterface $transliteration
+    TransliterationInterface $transliteration,
   ) {
     parent::__construct(
       http_client: $http_client,
@@ -78,12 +78,8 @@ class SasSolrCptsQueryManager extends SasSolrQueryBase implements SasSolrCptsQue
    * Initialise solr query Cpts with base elements.
    */
   protected function initQuery(): void {
-
-    $this->setQuery([
-      sprintf('fq=index_id:%s', SasSolrQueryConstant::SOLR_INDEX),
-      SasSolrQueryConstant::BASE_QUERY_PARAMETERS,
-    ]);
-
+    $this->setQuery(SasSolrQueryConstant::BASE_QUERY_PARAMETERS);
+    $this->setQueryItem(sprintf('fq=index_id:%s', SasSolrQueryConstant::SOLR_INDEX));
     $this->setQueryItem('q=*:*');
     $this->setQueryItem('rows=50');
   }

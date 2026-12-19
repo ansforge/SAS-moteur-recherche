@@ -7,6 +7,7 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\sas_core\Enum\SasContent;
+use Drupal\sas_entity_snp_user\Enum\SnpUserDataConstant;
 use Drupal\sas_search\Enum\SasSearchConstant;
 use Drupal\sas_search\Enum\SasSolrQueryConstant;
 use Drupal\sas_search\SasSolrQueryBase;
@@ -89,7 +90,7 @@ class SasSolrQueryManager extends SasSolrQueryBase implements SasSolrQueryManage
     LoggerChannelFactoryInterface $logger_factory,
     RequestStack $request_stack,
     TransliterationInterface $transliteration,
-    SasSearchHelperInterface $sas_search_helper
+    SasSearchHelperInterface $sas_search_helper,
   ) {
     parent::__construct(
       http_client: $http_client,
@@ -118,6 +119,10 @@ class SasSolrQueryManager extends SasSolrQueryBase implements SasSolrQueryManage
 
     if (!empty($this->request->get('has_slot'))) {
       $this->getHasSlotFilter();
+    }
+
+    if (!empty($this->request->get('overbooking_pdm'))) {
+      $this->setOverbookingOrPdmFilter();
     }
 
     // has_slot filter disabled and opened_hours filters is given.
@@ -240,6 +245,9 @@ class SasSolrQueryManager extends SasSolrQueryBase implements SasSolrQueryManage
       $q_param = $suggested ? $pref_doctor_exclusion : sprintf('%s AND %s', $q_param, $pref_doctor_exclusion);
     }
 
+    // Exclude Effector participating via SOS Médecin.
+    $this->setQueryItem(sprintf('fq=-its_sas_participation_via:%d', SnpUserDataConstant::SAS_PARTICIPATION_MY_SOS_MEDECIN));
+
     $this->setQueryItem(sprintf('q=%s', $q_param));
   }
 
@@ -354,6 +362,17 @@ class SasSolrQueryManager extends SasSolrQueryBase implements SasSolrQueryManage
       "true",
       "true",
       "true"
+    ));
+  }
+
+  /**
+   * Get sas overbooking or pdm interfaced filters.
+   */
+  protected function setOverbookingOrPdmFilter() {
+    $this->setQueryItem(sprintf(
+      'fq=(bs_sas_overbooking:%b) OR (bs_sas_is_pdm_interfaced:%b)',
+      TRUE,
+      TRUE
     ));
   }
 

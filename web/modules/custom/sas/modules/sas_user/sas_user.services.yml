@@ -32,6 +32,11 @@ services:
       - '@sas_user.effector_helper'
       - '@current_user'
 
+  sas_user.account_layout_helper:
+    class: Drupal\sas_user\Service\SasAccountLayoutHelper
+    arguments:
+      - '@sas_user.structure_manager_helper'
+
   sas_user.effector_helper:
     class: Drupal\sas_user\Service\SasEffectorHelper
     arguments:
@@ -41,6 +46,15 @@ services:
       - '@sas_keycloak.psc_user'
       - '@sas_snp_user_data.helper'
 
+  sas_user.effector_settings_reset_helper:
+    class: Drupal\sas_user\Service\SasEffectorSettingsResetHelper
+    arguments:
+      - '@entity_type.manager'
+      - '@current_user'
+      - '@plugin.manager.mail'
+      - '@sas_keycloak.user'
+      - '@sas_structure.sos_medecin'
+
   sas_user.delegataire_helper:
     class: Drupal\sas_user\Service\SasDelegataireHelper
     arguments:
@@ -49,6 +63,7 @@ services:
   sas_user.structure_manager_helper:
     class: Drupal\sas_user\Service\SasStructureManagerHelper
     arguments:
+      - '@entity_type.manager'
       - '@sas_structure.cpts_helper'
 
   sas_user.rpps_adeli_migration_csv_file:
@@ -89,6 +104,7 @@ services:
       - '@sas_keycloak.manager'
       - '@sas_keycloak.user_info'
       - '@sas_keycloak.mail'
+      - '@sas_structure.sos_medecin'
 
   sas_user.sas_user_access_check:
     class: Drupal\sas_user\Access\IsSasUserAccessCheck
@@ -110,3 +126,21 @@ services:
       - '@sas_snp_user_data.helper'
     tags:
       - { name: access_check, applies_to: _sas_user_data_access_check }
+
+  sas_user.account.import:
+    class: Drupal\sas_user\Import\TestAccounts
+    arguments:
+      - '@entity_type.manager'
+      - '@sas_structure.finess_structure_helper'
+      - '@sas_structure.helper'
+      - '@sas_user.effector_helper'
+      - '@term.territory'
+      - '@sas_structure.sos_medecin'
+
+  current_user:
+    class: Drupal\sas_user\Service\SasAccountProxy
+    arguments:
+      - '@event_dispatcher'
+      - '@sas_core.service'
+      - '@sas_keycloak_authenticate'
+      - '@request_stack'

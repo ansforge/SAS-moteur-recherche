@@ -40,8 +40,9 @@ class PayloadOrientationHelper implements PayloadOrientationHelperInterface {
    * @param \Drupal\sas_territory\Services\SasGetTermCodeCitiesInterface $term_territory
    *   The term.territory service.
    */
-  public function __construct(EntityTypeManagerInterface $entityTypeManager,
-                              SasGetTermCodeCitiesInterface $term_territory
+  public function __construct(
+    EntityTypeManagerInterface $entityTypeManager,
+    SasGetTermCodeCitiesInterface $term_territory,
   ) {
     $this->nodeStorage = $entityTypeManager->getStorage('node');
     $this->termStorage = $entityTypeManager->getStorage('taxonomy_term');

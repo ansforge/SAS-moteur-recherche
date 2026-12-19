@@ -28,7 +28,7 @@ class SasAnalyticsLogService implements SasAnalyticsLogServiceInterface {
 
   public function __construct(
     LoggerChannelFactoryInterface $logger,
-    ClientEndpointPluginManager $sas_api_client_manager
+    ClientEndpointPluginManager $sas_api_client_manager,
   ) {
     $this->logger = $logger;
     $this->sasApiClientManager = $sas_api_client_manager;

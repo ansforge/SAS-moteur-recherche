@@ -1,7 +1,7 @@
 name: 'SAS Directory Pages'
 type: module
 description: 'Module handling SAS versions of single/full page of the directory (Annuaire)'
-core_version_requirement: ^8 || ^9 || ^10
+core_version_requirement: ^8 || ^9 || ^10 || ^11
 package: 'ANS - SAS'
 dependencies:
   - drupal:node
@@ -9,6 +9,7 @@ dependencies:
   - sas:sas_api_client
   - sas:sas_core
   - sas:sas_snp
+  - sas:sas_structure
   - sas:sas_vuejs
   - sas:sas_config
   - sas:sas_user_dashboard

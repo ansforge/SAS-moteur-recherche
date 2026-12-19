@@ -19,7 +19,10 @@
     >
       <div class="collapse-container">
         <template v-if="!loading">
-          <div v-if="isTodayExists" class="tag-with-chip">
+          <div
+            v-if="isTodayExists"
+            class="tag-with-chip"
+          >
             <span class="chip chip-blue" />
             Aujourd'hui
           </div>
@@ -52,12 +55,17 @@
             title="Tous les créneaux sont affichés dans le fuseau horaire local"
             tabindex="0"
           >
-            <i class="icon-information-circle-solid mr-5" aria-hidden="true" />
+            <i
+              class="icon-information-circle-solid mr-5"
+              aria-hidden="true"
+            />
             <span>Tous les créneaux sont affichés dans le fuseau horaire local</span>
           </div>
         </template>
 
-        <p class="mention">Voici les créneaux disponibles sous 48H</p>
+        <p class="mention">
+          Voici les créneaux disponibles sous 48H
+        </p>
 
         <div class="wrapper-pagination">
           <Pagination

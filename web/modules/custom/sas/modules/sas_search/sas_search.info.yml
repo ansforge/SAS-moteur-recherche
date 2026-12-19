@@ -1,7 +1,7 @@
 name: 'SAS search'
 type: module
 description: 'Manage search feature for SAS.'
-core_version_requirement: '^9 || ^10'
+core_version_requirement: '^9 || ^10 || ^11'
 package: 'ANS - SAS'
 dependencies:
   - drupal:node

@@ -22,12 +22,15 @@ Le présent document a pour but de faciliter la navigation au sein du code sourc
 
 [<img src="./doc/img/sas-algorithme-recherche.svg" title="Diagramme de l'algorithme" />](./doc/img/sas-algorithme-recherche.png)
 
+Le diagramme et les vignettes de la documentation sont générés à partir de [doc/diagram/model.js](./doc/diagram/model.js) (`node doc/diagram/build.js`, nécessite Node.js et Edge ou Chrome). Une version éditable dans draw.io est fournie : [sas-algorithme-recherche.drawio](./doc/img/sas-algorithme-recherche.drawio).
+
 Pour accéder au détail de l'algorithme, cliquer sur les étapes ci-après :
 - [Etape 1](./doc/step-1.md) - L'utilisateur renseigne les champs [Spécialité] et [Localisation]
 - [Etape 2](./doc/step-2.md) - Exécution de la recherche
 - [Etape 3](./doc/step-3.md) - Chargement progressif du résultat de la recherche
 - [Etape 3a](./doc/step-3a.md) - Récupération de l'offre de soins selon géolocalisation
 - [Etape 3b](./doc/step-3b.md) - Récupération des disponibilités selon géolocalisation
+- [Etape 3c](./doc/step-3c.md) - Filtrage, ordonnancement et affichage des résultats
 
 # Conventions
 L'accès au code correspondant à la fonctionnalité décrite se fait par le lien entre accolade :  

@@ -1,17 +1,32 @@
 <template>
   <div class="wrapper-calendar-pagination">
     <template v-if="controls">
-      <button v-if="!hidePrevious" type="button" class="btn-highlight only-icon btn-pager" @click="$emit('previous')">
-        <i class="icon icon-left" aria-hidden="true" />
+      <button
+        v-if="!hidePrevious"
+        type="button"
+        class="btn-highlight only-icon btn-pager"
+        @click="$emit('previous')"
+      >
+        <i
+          class="icon icon-left"
+          aria-hidden="true"
+        />
         <span class="sr-only">Précédent</span>
       </button>
-      <button type="button" class="btn-highlight only-icon btn-pager" @click="$emit('next')">
-        <i class="icon icon-right" aria-hidden="true" />
+      <button
+        type="button"
+        class="btn-highlight only-icon btn-pager"
+        @click="$emit('next')"
+      >
+        <i
+          class="icon icon-right"
+          aria-hidden="true"
+        />
         <span class="sr-only">Suivant</span>
       </button>
     </template>
     <p class="dates">
-      {{startDate}} - {{endDate}}
+      {{ startDate }} - {{ endDate }}
     </p>
   </div>
 </template>
@@ -46,6 +61,10 @@ export default {
       default: false,
     },
   },
+  emits: [
+    'next',
+    'previous',
+  ],
   setup(props) {
     const timezone = window?.API?.['time-slot-schedule']?.timezone || 'Europe/Paris';
 

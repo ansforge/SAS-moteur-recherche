@@ -83,12 +83,18 @@ function sas_user_entity_operation(EntityInterface $entity) {
         ->toUrl('sas-resend-email'),
     ];
 
-    $operations['sas_toggle_statut'] = [
-      'title' => t($entity->isActive() ? "Désactiver l'utilisateur" : "Activer l'utilisateur"),
-      'weight' => 10,
-      'url' => $entity
-        ->toUrl('sas-toggle-statut'),
-    ];
+    $roles = \Drupal::currentUser()->getRoles();
+    if (in_array(SasUserConstants::SAS_ADMIN_ROLE, $roles)) {
+      $operations['sas_toggle_statut'] = [
+        'title' => t(
+          $entity->isActive(
+          ) ? "Désactiver l'utilisateur" : "Activer l'utilisateur"
+        ),
+        'weight' => 10,
+        'url' => $entity
+          ->toUrl('sas-toggle-statut'),
+      ];
+    }
 
   }
 
@@ -125,7 +131,13 @@ function sas_user_entity_operation_alter(array &$operations, EntityInterface $en
  * Implements hook_mail().
  */
 function sas_user_mail($key, &$message, $params) {
-  if ($key == 'sas_user_account_expiration' || $key == 'sas_user_adding_delegataire') {
+  if (
+    in_array($key, [
+      'sas_user_account_expiration',
+      'sas_user_adding_delegataire',
+      'sas_effector_settings_reset',
+    ])
+  ) {
     $message['subject'] = $params['subject'];
     $message['body'][] = $params['body'];
   }
@@ -184,7 +196,7 @@ function sas_user_mail_alter(&$message) {
 function sas_user_user_login($account) {
   $is_sas_regulator = array_intersect($account->getRoles(), [
     SnpConstant::SAS_REGULATEUR_OSNP,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
   ]);
   $sasContext = \Drupal::service('sas_core.service')->isSasContext();
   // Reset activity count to 0 after each login.
@@ -195,6 +207,7 @@ function sas_user_user_login($account) {
       $regulator_sync_helper = \Drupal::service('sas_user.aggreg_regulator_sync');
       $regulator_data = $regulator_sync_helper->buildRegulatorPayload($account);
       $regulator_sync_helper->makeRegulatorSync(SasRegulatorSync::LOGIN_ENDPOINT, $regulator_data);
+      \Drupal::logger('sas_user_user_login')->notice('This User "@email" is login', ['@email' => $account->getEmail()]);
     }
 
     /** @var \Drupal\user\UserInterface $account */
@@ -517,12 +530,12 @@ function sas_user_entity_type_alter(array &$entity_types) {
 function sas_user_user_update(UserInterface $entity) {
   $is_sas_regulator = array_intersect($entity->getRoles(TRUE), [
     SnpConstant::SAS_REGULATEUR_OSNP,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
   ]);
 
   $is_original_sas_regulator = array_intersect($entity->original->getRoles(TRUE), [
     SnpConstant::SAS_REGULATEUR_OSNP,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
   ]);
 
   if ($is_sas_regulator || $is_original_sas_regulator) {
@@ -546,7 +559,7 @@ function sas_user_user_update(UserInterface $entity) {
 function sas_user_user_insert(EntityInterface $entity) {
   $is_sas_regulator = array_intersect($entity->getRoles(), [
     SnpConstant::SAS_REGULATEUR_OSNP,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
   ]);
   if ($is_sas_regulator) {
     // Make regulator synchronisation with aggregator.
@@ -564,7 +577,7 @@ function sas_user_user_insert(EntityInterface $entity) {
 function sas_user_user_delete(EntityInterface $entity) {
   $is_sas_regulator = array_intersect($entity->getRoles(), [
     SnpConstant::SAS_REGULATEUR_OSNP,
-    SnpConstant::SAS_IOA,
+    SnpConstant::SAS_SU_IOA,
   ]);
   if ($is_sas_regulator) {
     // Make regulator synchronisation with aggregator.

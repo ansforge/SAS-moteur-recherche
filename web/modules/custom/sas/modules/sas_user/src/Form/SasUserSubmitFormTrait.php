@@ -22,13 +22,11 @@ trait SasUserSubmitFormTrait {
    */
   public function setEffectorData(FormStateInterface $form_state) {
     $roles = array_column($form_state->getValue('role_change', []), 'target_id');
-    /** @var \Drupal\user\UserInterface $user */
-    $user = $this->getEntity();
 
     if (in_array(SnpConstant::SAS_EFFECTEUR, $roles, TRUE)) {
       $rpps_adeli = $form_state->getValue('field_sas_rpps_adeli');
 
-      if (!empty($rpps_adeli[0]['value']) && $user->get('field_sas_rpps_adeli')->value != $rpps_adeli[0]['value']) {
+      if (!empty($rpps_adeli[0]['value'])) {
         /** @var \Drupal\sas_user\Service\SasEffectorHelperInterface $user_helper */
         $user_helper = \Drupal::service('sas_user.effector_helper');
         $id_parts = $user_helper->getEffectorIdParts($rpps_adeli[0]['value']);
@@ -46,6 +44,28 @@ trait SasUserSubmitFormTrait {
         }
 
       }
+    }
+  }
+
+  /**
+   * Clear user field values when the required role is not assigned.
+   *
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *
+   * @return void
+   */
+  public function clearFieldsByRole(FormStateInterface $form_state): void {
+    $roles = array_column($form_state->getValue('role_change', []), 'target_id');
+
+    if (!in_array(SnpConstant::SAS_EFFECTEUR, $roles)) {
+      $form_state->setValue('field_sas_fiche_professionnel', []);
+      $form_state->setValue('field_sas_rpps_adeli', []);
+    }
+
+    if (!in_array(SnpConstant::SAS_GESTIONNAIRE_STRUCTURE, $roles)) {
+      $form_state->setValue('field_sas_attach_structures', []);
+      $form_state->setValue('field_sas_cpts', []);
+      $form_state->setValue('field_sas_sos_medecin_assos', []);
     }
   }
 

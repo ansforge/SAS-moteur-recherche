@@ -1,28 +1,55 @@
 <template>
-  <div aria-live="polite" class="search-header">
+  <div
+    aria-live="polite"
+    class="search-header"
+  >
     <h1>
-      <span v-if="title" :class="{ 'txt-red': geolocationHasFailed }">
+      <span
+        v-if="title"
+        :class="{ 'txt-red': geolocationHasFailed }"
+      >
         {{ title }}
       </span>
 
-      <div v-if="!geolocationHasFailed" class="tooltip" data-direction="right">
+      <div
+        v-if="!geolocationHasFailed"
+        class="tooltip"
+        data-direction="right"
+      >
         <button
           id="sas-search-tooltip-btn"
           class="tooltip__initiator"
           type="button"
           aria-describedby="sas-search-tooltip-msg"
         >
-          <i class="sas-icon sas-icon-info-circle" aria-hidden="true" />
+          <i
+            class="sas-icon sas-icon-info-circle"
+            aria-hidden="true"
+          />
         </button>
 
-        <span
+        <div
           id="sas-search-tooltip-msg"
           class="tooltip__item left"
           role="tooltip"
           aria-hidden="true"
         >
-          {{ popinMessage }}
-        </span>
+          <span>
+            L'offre de soins correspondant à "{{ text }}" est identifiée {{ geolocationIsPrecise ? "en fonction de la distance depuis l'adresse recherchée" : 'aléatoirement sur la zone correspondante' }}.
+          </span>
+          <br>
+          <span>
+            Pour modifier le rayon de la zone de recherche, vous êtes invités à :
+          </span>
+          <ul>
+            <li>
+              (Dé)zoomer sur la carte
+            </li>
+            <li>
+              Relancer la recherche via le bouton "Rechercher sur cette zone"
+            </li>
+          </ul>
+        </div>
       </div>
     </h1>
 
@@ -34,20 +61,20 @@
     </p>
 
     <Switch
+      v-if="errorCode === 'sas_pf_001'"
       :current="errorCode"
       :cases="[
         {
           id: 'sas_pf_001',
           value: `Le médecin traitant renseigné dans le logiciel de régulation médicale n'a pas pu être identifié`,
         },
-        {
-          id: 'sas_pf_002',
-          value: `Le médecin traitant n'a pas été renseigné dans le logiciel de régulation médicale`,
-        },
       ]"
     >
       <template #default="current">
-        <p v-if="current.case" class="search-header--subtitle">
+        <p
+          v-if="current.case"
+          class="search-header--subtitle"
+        >
           {{ current.case.value }}
         </p>
       </template>
@@ -55,7 +82,7 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import {
@@ -69,60 +96,56 @@ import Switch from '@/components/sharedComponents/Switch.component.vue';
  * @typedef {object} Props
  * @property {import('@/types').ICard[]} cards
  */
-
-export default {
-  components: {
-    Switch,
+/** @type {Props} */
+const props = defineProps({
+  cards: {
+    type: Object,
+    default: () => ({}),
   },
-  props: {
-    cards: {
-      type: Object,
-      default: () => ({}),
-    },
-  },
-  setup(/** @type {Props} */props) {
-    const lrmDataStore = useLrmData();
-    const geolocationStore = useGeolocationData();
-    const {
-      hasFailed: geolocationHasFailed,
-      geolocation,
-      fullAddress,
-    } = storeToRefs(geolocationStore);
+});
 
-    const text = lrmDataStore.speciality || routeHelper.getUrlParam('text');
+const lrmStore = useLrmData();
+const geolocationStore = useGeolocationData();
+const {
+  hasFailed: geolocationHasFailed,
+  isPrecise: geolocationIsPrecise,
+  fullAddress,
+  radiusDistance,
+} = storeToRefs(geolocationStore);
 
-    const title = computed(() => {
-      if (geolocationHasFailed.value) {
-        return `La zone "${fullAddress.value}" n'est pas reconnue par le moteur de recherche SAS`;
-      }
+const text = lrmStore.speciality || routeHelper.getUrlParam('text');
 
-      return geolocation.value?.type === geolocationStore.GEOLOCATION_TYPE.ADDRESS
-        ? `Résultats pour l'adresse "${fullAddress.value}"`
-        : `Résultats pour la zone "${fullAddress.value}"`;
-    });
+const title = computed(() => {
+  if (geolocationHasFailed.value) {
+    const currentZone = !fullAddress.value.trim() ? '' : `"${fullAddress.value}"`;
+    return `La zone ${currentZone} n'est pas reconnue par le moteur de recherche SAS`;
+  }
 
-    const popinMessage = computed(() => (geolocation.value.type === geolocationStore.GEOLOCATION_TYPE.ADDRESS
-        ? `L'offre de soins correspondant à ${text} est identifiée en fonction de la distance depuis l'adresse recherchée`
-        : `L'offre de soins correspondant à ${text} est identifiée aléatoirement sur la zone correspondante`));
+  let radiusDistanceText = '';
+  if (radiusDistance.value < 1) {
+    radiusDistanceText = ` dans un rayon de ${(radiusDistance.value * 1000).toFixed(0)} m`;
+  } else {
+    radiusDistanceText = ` dans un rayon de ${radiusDistance.value.toFixed(0)} km`;
+  }
 
-    const showLocalTimeZoneLabel = computed(() => {
-      const currentBrowserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!fullAddress.value) {
+    return `Résultats pour la zone ciblée${radiusDistanceText}`;
+  }
 
-      return props.cards.some((card) => (
-        card.calculatedTimeZone
-        && formatTimeZoneToHour(card.calculatedTimeZone) !== formatTimeZoneToHour(currentBrowserTimezone)
-      ));
-    });
+  return geolocationIsPrecise.value
+    ? `Résultats pour l'adresse "${fullAddress.value}"${radiusDistanceText}`
+    : `Résultats pour la zone "${fullAddress.value}"${radiusDistanceText}`;
+});
 
-    const errorCode = computed(() => (lrmDataStore.preferredDoctorResponseError?.error_code_sas ?? ''));
+const showLocalTimeZoneLabel = computed(() => {
+  const currentBrowserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    return {
-      title,
-      popinMessage,
-      showLocalTimeZoneLabel,
-      geolocationHasFailed,
-      errorCode,
-    };
-  },
-};
+  return props.cards.some((card) => (
+    card.calculatedTimeZone
+    && formatTimeZoneToHour(card.calculatedTimeZone) !== formatTimeZoneToHour(currentBrowserTimezone)
+  ));
+});
+
+const errorCode = computed(() => (lrmStore.error?.error_code_sas ?? ''));
+
 </script>

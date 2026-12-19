@@ -1,0 +1,9 @@
+name: 'SAS Villes'
+type: module
+description: 'SAS Villes module.'
+package: 'ANS - SAS'
+core_version_requirement: '^9 || ^10 || ^11'
+dependencies:
+  - drupal:node
+  - sas:sas_snp
+  - sas:sas_territory

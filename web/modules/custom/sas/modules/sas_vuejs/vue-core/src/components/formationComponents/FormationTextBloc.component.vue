@@ -6,12 +6,23 @@
       { 'content-left': mediaPos === 'right' },
     ]"
   >
-    <h2 v-if="currentTitle.length" class="formation-subtitle">{{ currentTitle }}</h2>
+    <h2
+      v-if="currentTitle.length"
+      class="formation-subtitle"
+    >
+      {{ currentTitle }}
+    </h2>
     <div class="d-flex">
       <div v-html="$sanitize(currentText)" />
 
-      <div v-if="hasMediaContent === 'img'" class="img-wrapper">
-        <img :src="contentUrl" :alt="currentTitle" />
+      <div
+        v-if="hasMediaContent === 'img'"
+        class="img-wrapper"
+      >
+        <img
+          :src="contentUrl"
+          :alt="currentTitle"
+        >
       </div>
 
       <iframe

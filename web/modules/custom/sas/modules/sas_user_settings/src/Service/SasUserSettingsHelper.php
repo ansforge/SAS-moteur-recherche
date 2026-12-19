@@ -47,7 +47,7 @@ class SasUserSettingsHelper implements SasUserSettingsHelperInterface {
   public function __construct(
     EntityTypeManagerInterface $entity_type_manager,
     SasKeycloakPscUserInterface $psc_user,
-    StructureHelper $structureHelper
+    StructureHelper $structureHelper,
   ) {
     $this->entityTypeManager = $entity_type_manager;
     $this->pscUser = $psc_user;

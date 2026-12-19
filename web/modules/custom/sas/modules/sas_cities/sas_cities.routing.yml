@@ -1,0 +1,26 @@
+sas_cities.import:
+  path: '/admin/sas/cities/import'
+  defaults:
+    _title: 'Import des villes'
+    _form: 'Drupal\sas_cities\Form\ImportCitiesForm'
+  requirements:
+    _sas_context_access_check: 'TRUE'
+    _role: 'sas_administrateur+sas_administrateur_national'
+
+sas_cities.export_cities_malformed:
+  path: '/admin/sas/cities/export'
+  defaults:
+    _title: 'Export des villes'
+    _form: 'Drupal\sas_cities\Form\ExportCitiesMalformed'
+  requirements:
+    _sas_context_access_check: 'TRUE'
+    _role: 'sas_administrateur+sas_administrateur_national'
+
+sas_cities.datanova_download:
+  path: '/admin/sas/cities/datanova'
+  defaults:
+    _title: 'Export des villes'
+    _controller: 'Drupal\sas_cities\Controller\SasCitiesController::updateDatanova'
+  requirements:
+    _sas_context_access_check: 'TRUE'
+    _role: 'sas_administrateur+sas_administrateur_national'

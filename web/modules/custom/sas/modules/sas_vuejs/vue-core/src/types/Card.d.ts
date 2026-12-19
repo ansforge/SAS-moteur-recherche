@@ -1,4 +1,4 @@
-import { Slot } from "@/types/Slot";
+import type { Slot } from "@/types/Slot";
 
 /**
  * The interface common to all types of cards used in the SAS.
@@ -6,6 +6,9 @@ import { Slot } from "@/types/Slot";
  */
 export interface ICard {
     type: 'default' | 'cpts' | 'sos';
+
+    /** Of the form: `YYYY-MM-DDTHH:mm:ssZ` */
+    ds_changed: string;
 
     /** Id constructed by solr and drupal */
     id: string;
@@ -46,7 +49,7 @@ export interface ICard {
 }
 
 /**
- * Every information available for an health offer card
+ * Every information available for an health offer card.
  */
 export interface Card extends ICard {
     /** Settable in the effector dashboard */
@@ -56,10 +59,19 @@ export interface Card extends ICard {
 
     /** True if the health offer participate to the SAS */
     bs_sas_participation: boolean;
+
+    /**
+     * For a simple health offer:
+     *  - True if the health offer participate to the SAS:
+     *      - individually
+     *      - via CPTS
+     *  - False otherwise
+     *
+     * For everything else (except CPTS), it is equal to `bs_sas_participation`
+     */
     bs_sas_overbooking: boolean;
 
-    /** Of the form: `YYYY-MM-DDTHH:mm:ssZ` */
-    ds_changed: string;
+    bs_sas_is_pdm_interfaced: boolean;
 
     finalAddress: string;
 
@@ -68,22 +80,28 @@ export interface Card extends ICard {
 
     isSasApi: boolean;
     isSOSMedecin: boolean;
+    isPrefDoctor: boolean?;
 
     itm_convention_type_number: number[];
     itm_establishment_types: number[];
+    itm_sas_pdm_list: number[];
 
     its_field_profession: number;
 
     /**
-     * 1: *individual*  
-     * 2: CPTS  
-     * 3: MSP  
-     * 4: SOS  
+     * 1: *individual*
+     * 2: CPTS
+     * 3: MSP
+     * 4: SOS
      */
     its_sas_participation_via: number;
 
+    /** Computed in the model */
+    marketplaceUrl: string?;
 
     sasParticipationLabel: string;
+
+    /** @deprecated */
     sasForfaitReuLabel: string;
 
     scheduleData: Schedule;
@@ -119,10 +137,21 @@ export interface Card extends ICard {
 }
 
 /**
- * Every information available for a cpts card
+ * All the available information for SOS doctors (LFC)
+ */
+export interface SosDoctorCard extends ICard {
+    itm_establishment_types: number[];
+    tm_X3b_und_field_precision_type_eg: string[];
+}
+
+/**
+ * Every information available for a card related to a `Communeauté Professionnelle et Territoriale de Santé`
  */
 export interface CptsCard extends ICard {
     bs_field_urgences: boolean;
+
+    its_sas_structure_practitioner_count: number;
+
     sm_sas_cpts_care_deal_phones: string[];
     sm_sas_intervention_zone_insee: string[];
 
@@ -137,6 +166,13 @@ export interface CptsCard extends ICard {
     tm_X3b_und_etb_title: string[];
 }
 
+/**
+ * All the available information for SOS doctors (LFC)
+ */
+export interface SosDoctorsCard extends Card {
+    tm_X3b_und_field_precision_type_eg: String[];
+    itm_establishment_types: Number[];
+}
 
 export interface Schedule {
     horaireTraite: Array;

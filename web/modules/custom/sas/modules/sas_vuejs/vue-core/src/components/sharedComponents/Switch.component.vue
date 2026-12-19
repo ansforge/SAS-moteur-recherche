@@ -4,7 +4,7 @@
   </slot>
 </template>
 
-<script>
+<script setup>
 import { computed } from 'vue';
 
 /**
@@ -41,23 +41,29 @@ import { computed } from 'vue';
  *   </template>
  * </Switch>
  */
-export default {
-  name: 'Switch',
-  props: {
-    cases: {
-      type: Array,
-      required: true,
-      validator: (cases) => (cases.every((item) => (!!Object.getOwnPropertyDescriptor(item, 'id')))),
-    },
-    current: {
-      type: null,
-      required: true,
-    },
-  },
-  setup(props) {
-    const currentCase = computed(() => (props.cases.find((c) => (c.id === props.current))));
 
-    return { currentCase };
+const props = defineProps({
+  current: {
+    type: null,
+    required: true,
   },
-};
+  cases: {
+    type: Array,
+    required: true,
+    validator: (cases) => (cases.every((item) => (!!Object.getOwnPropertyDescriptor(item, 'id')))),
+  },
+});
+
+const currentCase = computed(() => {
+  for (const c of props.cases) {
+    if (Array.isArray(c.id) && c.id.includes(props.current)) {
+      return c;
+    }
+    if (c.id === props.current) {
+      return c;
+    }
+  }
+  return null;
+});
+
 </script>

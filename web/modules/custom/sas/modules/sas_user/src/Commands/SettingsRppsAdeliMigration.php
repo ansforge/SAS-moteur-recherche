@@ -59,7 +59,7 @@ class SettingsRppsAdeliMigration extends DrushCommands {
     SasCsvFileInterface $csv_file,
     EntityTypeManagerInterface $entityTypeManager,
     Connection $database,
-    SasCoreServiceInterface $sasCoreService
+    SasCoreServiceInterface $sasCoreService,
   ) {
     parent::__construct();
     $this->effectorHelper = $effector_helper;

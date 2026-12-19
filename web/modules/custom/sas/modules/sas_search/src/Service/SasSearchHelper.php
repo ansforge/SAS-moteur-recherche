@@ -88,7 +88,7 @@ class SasSearchHelper implements SasSearchHelperInterface {
     SasUserHelperInterface $sas_user_helper,
     Connection $database,
     ClientEndpointPluginManager $sas_api_client,
-    SasGetTermCodeCitiesInterface $term_territory
+    SasGetTermCodeCitiesInterface $term_territory,
   ) {
     $this->configFactory = $config_factory;
     $this->entityTypeManager = $entity_type_manager;
@@ -186,6 +186,8 @@ class SasSearchHelper implements SasSearchHelperInterface {
         if (!empty($suggestion['speciality'])) {
           $new_suggestion['specialities'] = $this->formatSpecialityIdsAsString($suggestion['speciality']);
         }
+
+        $new_suggestion['cpts'] = !empty($suggestion['cpts']) ? (bool) $suggestion['cpts'] : FALSE;
 
         $suggestions[] = $new_suggestion;
       }

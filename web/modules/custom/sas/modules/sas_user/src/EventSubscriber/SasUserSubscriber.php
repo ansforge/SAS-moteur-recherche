@@ -47,9 +47,11 @@ class SasUserSubscriber implements EventSubscriberInterface {
    * @param \Drupal\Core\Session\AccountProxyInterface $accountProxy
    *   The current user interface.
    */
-  public function __construct(SasCoreServiceInterface $sasCoreService,
-                              CurrentRouteMatch $routeMatch,
-                              AccountProxyInterface $accountProxy) {
+  public function __construct(
+    SasCoreServiceInterface $sasCoreService,
+    CurrentRouteMatch $routeMatch,
+    AccountProxyInterface $accountProxy,
+  ) {
     $this->sasCoreService = $sasCoreService;
     $this->routeMatch = $routeMatch;
     $this->currentUser = $accountProxy;

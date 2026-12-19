@@ -18,7 +18,6 @@ export default class FormationContentClass {
     return this.content;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   #setContentType = (nodeContent) => {
     switch (nodeContent.composant) {
       case 'sas_formation_titre':
@@ -44,7 +43,6 @@ export default class FormationContentClass {
     }
   };
 
-  // eslint-disable-next-line class-methods-use-this
   #setContentData = (content) => {
     switch (this.type) {
       case 'title':
@@ -67,11 +65,11 @@ export default class FormationContentClass {
             type: 'img',
           };
         }
-          return {
-            title: content.title,
-            vid: content.video,
-            type: 'vid',
-          };
+        return {
+          title: content.title,
+          vid: content.video,
+          type: 'vid',
+        };
 
       // txt + img or video
       case 'txtimgvid':
@@ -84,13 +82,13 @@ export default class FormationContentClass {
             type: 'img',
           };
         }
-          return {
-            title: content.title,
-            vid: content.video,
-            pos: content.position,
-            text: content.text,
-            type: 'vid',
-          };
+        return {
+          title: content.title,
+          vid: content.video,
+          pos: content.position,
+          text: content.text,
+          type: 'vid',
+        };
 
       case 'info':
         return {

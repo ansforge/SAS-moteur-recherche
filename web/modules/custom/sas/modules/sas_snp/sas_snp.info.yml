@@ -1,7 +1,7 @@
 name: 'Sas Snp'
 type: module
 description: 'Sas Snp'
-core_version_requirement: '^9 || ^10'
+core_version_requirement: '^9 || ^10 || ^11'
 package: 'ANS - SAS'
 
 dependencies:

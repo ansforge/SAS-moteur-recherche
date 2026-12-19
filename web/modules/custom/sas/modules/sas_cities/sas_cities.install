@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the sas_cities module.
+ */
+
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\sas_cities\Enum\SasCitiesConstants;
+
+/**
+ * Implements hook_install().
+ */
+function sas_cities_install($is_syncing) {
+  _sas_cities_create_directory();
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function sas_cities_uninstall($is_syncing) {
+  _sas_cities_delete_directory();
+}
+
+/**
+ * Create sas_cities private directories if necessary.
+ */
+function _sas_cities_create_directory() {
+
+  $directories = [
+    'import' => SasCitiesConstants::IMPORT_DIRECTORY,
+    'export' => SasCitiesConstants::EXPORT_DIRECTORY,
+  ];
+
+  $output = [];
+
+  foreach ($directories as $type => $directory) {
+    $created = \Drupal::service('file_system')->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY);
+    $message = "Le répertoire d'@type des villes existe déjà ou a été crée.";
+    if (!$created) {
+      $message = "Le répertoire d'@type des villes n'a pu être crée ou n'est pas accessible en écriture.";
+    }
+
+    $output[] = t($message, ['@type' => $type]);
+  }
+
+  return $output;
+}
+
+/**
+ * Create sas_cities private directories if necessary.
+ */
+function _sas_cities_delete_directory() {
+  $directory = SasCitiesConstants::SAS_CITIES_DIRECTORY;
+  $deleted = \Drupal::service('file_system')->deleteRecursive($directory);
+  $message = "Le répertoire d'import/export des villes a été supprimé.";
+  if (!$deleted) {
+    $message = "Le répertoire d'import/export des villes n'a pu être supprimé ou n'est pas accessible en écriture.";
+  }
+
+  return t($message);
+
+}

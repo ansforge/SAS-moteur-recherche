@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 export default class SnpIndispoModel {
   constructor({
     vacation_mode = false,

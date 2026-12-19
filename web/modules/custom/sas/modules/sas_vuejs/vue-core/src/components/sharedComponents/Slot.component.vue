@@ -1,12 +1,10 @@
 <template>
   <component
     :is="source === 'schedule' ? 'div' : 'tr'"
-    :class="slotClass"
-    :data-slot-id="slotData.id"
-    :style="source === 'schedule' ? generateSlotStyle(slotData) : ''"
-    :tabindex="source === 'schedule' ? '-1' : '0'"
-    role="button"
-    @click="openModal = true"
+    v-bind="slotAttributes"
+    @pointerup="open = true"
+    @keydown.enter.prevent="open = true"
+    @keydown.space.prevent="open = true"
   >
     <component :is="source === 'schedule' ? 'div' : 'td'">
       <!--        Schedule's slot          -->
@@ -21,22 +19,30 @@
           <template v-if="!isSlotModifiable">
             <PopinUpdateDispo
               :config="popinCreateDispoConfig"
-              :current-slot="slotData"
-              :date="date"
+              :currentSlot="slotData"
+              :date
               @submited="fetchSlots(start, end)"
             >
-              <template v-slot="{ openModal }">
-                <button class="js-btn-open-modal-sas" type="button" @click="openModal">
-                  <i class="icon icon-pencil" aria-hidden="true" />
+              <template #default="{ openModal }">
+                <button
+                  class="js-btn-open-modal-sas"
+                  type="button"
+                  data-cy="modification-button"
+                  @click="openModal"
+                >
+                  <i
+                    class="icon icon-pencil"
+                    aria-hidden="true"
+                  />
                   <span class="sr-only">Ajouter ou modifier des disponibilités</span>
                 </button>
               </template>
             </PopinUpdateDispo>
 
             <PopinDeleteSlot
+              :id="slotData.id"
               :date="date"
               :type="slotData.type"
-              :id="slotData.id"
               :title="popinTitle"
               :subtitle="popinSubtitle"
               @submit="fetchSlots(start, end)"
@@ -53,47 +59,66 @@
           v-if="
             slotData.isAggregator
               && slotData.slot_reservation_link
-              && currentUser.isRegulateurOSNPorIOA
+              && currentUser.isRegulator
           "
-          class="slot-header"
         >
           <span class="slot-header">
-            <a class="slot-header-link" :href="$sanitizeUrl(slotData.slot_reservation_link)" target="_blank" rel="noopener noreferrer">
+            <SafeLink
+              class="slot-header-link"
+              data-cy="availability-time"
+              :link="slotRedirectUrl"
+              @mousedown="trackData(slotData)"
+            >
               {{ slotData.time }}
-            </a>
+            </SafeLink>
           </span>
         </span>
 
         <!--        SAS slot          -->
         <span v-else>
-          <span class="slot-header">{{ slotData.time }}</span>
+          <span
+            class="slot-header"
+            data-cy="availability-time"
+          >
+            {{ slotData.time }}
+          </span>
+
           <!--Span for hover-->
           <span
-            v-if="!slotData.isAggregator && (currentUser.isRegulateurOSNPorIOA)"
+            v-if="canHoverSnpSlot"
             class="slot-header-hover"
+            @pointerup="trackData(slotData)"
           >
             Ajouter un patient
           </span>
         </span>
       </template>
 
-      <template v-if="source !== 'schedule' && source !== 'deepPage'">
+      <template v-if="source !== 'schedule'">
         <!--        COUNTER PLAGE          -->
         <template v-if="(slotData.max_patients && slotData.max_patients !== -1)">
           <!--        MODALITES SNP          -->
           <div class="slot-content">
             <div class="slot-legend has-counter">
               <ul class="resetul">
-
                 <!--orientation count-->
                 <li class="super-counter-wrap">
-                  <div v-if="orientationCount.showCount" class="super-counter">
+                  <div
+                    v-if="orientationCount.showCount"
+                    class="super-counter"
+                    data-cy="patient-counter"
+                  >
                     <span>{{ orientationCount.labelCount }}</span>
                   </div>
                 </li>
 
                 <!--modalities-->
-                <li v-for="modality in slotData.modalite" class="tag-letter" :key="modality">
+                <li
+                  v-for="modality in slotData.modalite"
+                  :key="modality"
+                  class="tag-letter"
+                  data-cy="consultation-modality-letter"
+                >
                   {{ modality }}
                 </li>
               </ul>
@@ -102,10 +127,18 @@
         </template>
 
         <!--slot legend-->
-        <div v-else class="slot-content">
+        <div
+          v-else
+          class="slot-content"
+        >
           <div class="slot-legend">
             <ul class="resetul">
-              <li v-for="modality in slotData.modalite" class="tag-letter" :key="modality">
+              <li
+                v-for="modality in slotData.modalite"
+                :key="modality"
+                class="tag-letter"
+                data-cy="consultation-modality-letter"
+              >
                 {{ modality }}
               </li>
             </ul>
@@ -117,7 +150,7 @@
     <OrientationModal
       v-if="showModalOrientation"
       v-bind="orientationData"
-      @close="openModal = false"
+      @close="open = false"
     />
   </component>
 </template>
@@ -129,11 +162,14 @@ import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
+import SafeLink from '@/components/sharedComponents/SafeLink.component.vue';
 import PopinInfoSlot from '@/components/calendars/PopinInfoSlot.component.vue';
 import PopinDeleteSlot from '@/components/calendars/PopinDeleteSlot.component.vue';
 import PopinUpdateDispo from '@/components/calendars/PopinUpdateDispo.component.vue';
 import OrientationModal from '@/components/searchComponents/orientationModal/OrientationModal.component.vue';
 
+import { useTracking } from '@/stores';
+import { useEulerian } from '@/composables';
 import { SnpPopinConfigModel } from '@/models';
 import { convertToSeconds } from '@/helpers';
 import OrientationConst from '@/const/orientation.const';
@@ -163,6 +199,7 @@ export default {
     PopinDeleteSlot,
     PopinUpdateDispo,
     OrientationModal,
+    SafeLink,
   },
   props: {
     slotData: {
@@ -216,11 +253,18 @@ export default {
 
     const columns = computed(() => (props.source === 'schedule' ? props.currentData.getColumns(props.firstDay) : {}));
 
-    const openModal = ref(false);
+    const trackingStore = useTracking();
+
+    const {
+      addTrackingData,
+      sendDataToEulerian,
+    } = useEulerian();
+
+    const open = ref(false);
     const showModalOrientation = computed(() => (
-      openModal.value
-      && props.currentUser?.isRegulateurOSNPorIOA
-      && props.source !== 'deepPage'
+      open.value
+      && props.currentUser?.isRegulator
+      && props.source !== 'dashboard'
       && !props.slotData.isAggregator
     ));
 
@@ -232,12 +276,20 @@ export default {
         cardData: props.currentData,
         calendarSlotData: props.slotData,
         type,
-        open: openModal.value,
+        open: open.value,
       };
     });
 
     // slot class handling
-    const slotClass = computed(() => props.slotData.getSlotClass(props.currentUser, props.source === 'schedule'));
+    const slotClass = computed(() => {
+      const basicClasses = props.slotData.getSlotClass(props.currentUser, props.source === 'schedule') ?? [];
+
+      if (props.source === 'dashboard' || props.slotData.isAggregator) {
+        basicClasses.push('no-hover-slot');
+      }
+
+      return basicClasses;
+    });
 
     // slot style handling
     function generateSlotStyle(slot) {
@@ -330,14 +382,33 @@ export default {
       )} - ${slotItem.endDate.format('HH')}h${slotItem.endDate.format('mm')}`;
     }
 
+    function trackData(slot) {
+      const now = dayjs().startOf('day'); // Commence au début de la journée actuelle
+      const slotDate = dayjs(slot.real_date).startOf('day'); // Commence au début de la journée du slot
+      const dayDiff = slotDate.diff(now, 'day'); // Différence en jours
+      let dayStatus = 'Date hors de portée';
+
+      if (dayDiff === 0) {
+        dayStatus = 'J0';
+      } else if (dayDiff === 1) {
+        dayStatus = 'J1';
+      } else if (dayDiff === 2) {
+        dayStatus = 'J2';
+      }
+
+      const slotData = slot.isAggregator ? 'créneau_editeurs' : 'creneau_sas';
+
+      addTrackingData('actionname', 'click_Resultat_de_recherche');
+      addTrackingData('actionlabel', `click,${trackingStore.get('search_location')},${trackingStore.get('search_terms')},${trackingStore.get('search_level')},${slotData}`);
+      addTrackingData('search_day', dayStatus);
+      sendDataToEulerian(true, ['search_day', 'pagination']);
+    }
+
     // slot modification
     const isSlotModifiable = computed(() => props.source === 'schedule' && props.slotData?.orientation_count > 0);
 
     const orientationCount = computed(() => {
-      const showCount = (
-        (props.source === 'not_schedule' || props.source === 'deepPage' || props.source === '')
-        && props.currentUser?.isRegulateurOSNPorIOA
-      );
+      const showCount = props.source !== 'schedule';
 
       const labelCount = `${props.slotData?.orientation_count || 0}/${props.slotData?.max_patients}`;
 
@@ -345,6 +416,48 @@ export default {
         showCount,
         labelCount,
       };
+    });
+
+    const slotRedirectUrl = computed(() => {
+      const slotUrl = props.slotData?.slot_reservation_link && new URL(props.slotData.slot_reservation_link);
+      const environment = window.drupalSettings?.sas_environment;
+
+      if (!slotUrl || !environment || slotUrl.searchParams.has('origin')) {
+        return slotUrl ? slotUrl.toString() : '';
+      }
+
+      slotUrl.searchParams.append('origin', environment);
+      return slotUrl.toString();
+    });
+
+    const dataCyLabel = computed(() => {
+      if (props.slotData?.isAggregator) {
+        return 'editor-time-slot';
+      }
+
+      return props.slotData?.max_patients === -1 ? 'time-slot' : 'time-window';
+    });
+
+    const canHoverSnpSlot = computed(() => (
+      props.source !== 'dashboard'
+      && props.currentUser.isRegulator
+      && !props.slotData.isAggregator
+    ));
+
+    const slotAttributes = computed(() => {
+      const baseConfig = {
+        class: slotClass.value,
+        style: props.source === 'schedule' ? generateSlotStyle(props.slotData) : '',
+        tabindex: props.source === 'schedule' ? '-1' : '0',
+        'data-cy': dataCyLabel.value,
+        'data-slot-id': props.slotData.id ?? '',
+      };
+
+      if (props.source !== 'dashboard') {
+        baseConfig.role = 'button';
+      }
+
+      return baseConfig;
     });
 
     return {
@@ -355,10 +468,15 @@ export default {
       fetchSlots,
       slotClass,
       isSlotModifiable,
-      openModal,
+      open,
       orientationData,
       orientationCount,
       showModalOrientation,
+      slotRedirectUrl,
+      trackData,
+      dataCyLabel,
+      canHoverSnpSlot,
+      slotAttributes,
     };
   },
 };

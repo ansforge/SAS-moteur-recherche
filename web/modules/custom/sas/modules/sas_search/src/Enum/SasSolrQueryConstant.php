@@ -116,6 +116,8 @@ final class SasSolrQueryConstant {
     'bs_sas_editor_disabled',
     'bs_sas_is_interfaced',
     'ss_sas_additional_info',
+    'ss_sas_practitioner_structure_id',
+    'its_sas_settings_update',
     'ss_sas_cpts_finess',
     'ss_sas_cpts_label',
     'sm_sas_cpts_phone',
@@ -123,6 +125,9 @@ final class SasSolrQueryConstant {
     'its_sas_participation_via',
     'ss_field_identifiant',
     'ss_sas_timezone',
+    'bs_sas_is_pdm_interfaced',
+    'itm_sas_pdm_list',
+    'its_sas_structure_practitioner_count',
   ];
 
   const FIELD_TAGS_LIST = [

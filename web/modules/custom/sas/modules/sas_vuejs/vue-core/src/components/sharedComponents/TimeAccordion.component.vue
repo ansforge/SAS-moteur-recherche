@@ -1,174 +1,242 @@
 <template>
-  <template v-if="horaireTraite.length">
-    <i v-if="displayIcon" class="icon icon-opened"><span class="sr-only">Horaires d'ouverture</span></i>
+  <i
+    v-if="displayIcon"
+    class="icon icon-opened"
+  ><span class="sr-only">Horaires d'ouverture</span></i>
 
-    <div class="form-group">
-      <div>
-        <button
-          id="accordion-horaires"
-          :aria-controls="`collapse-horaires-${currentId}`"
-          :aria-expanded="isShow ? 'true' : 'false'"
-          class="collapse-toggle vuejs-collapse-link tracking"
-          data-track="horaires-toggle-v2"
-          type="button"
-          @click.prevent="isShow = !isShow"
-        >
-          <p v-if="open" class="status status--label status--open">Ouvert </p>
-          <p v-else class="status status--label status--close">Fermé </p>
-
-          <span class="status status--after">
-            {{ nextTimeMsg }}
-            <span class="time">{{ printTime(nextTime) }}</span>
-          </span>
-
-          <i class="icon" :class="[{ 'icon-up': isShow }, { 'icon-down': !isShow }]">
-            <span class="sr-only">consulter les horaires</span>
-          </i>
-        </button>
-      </div>
-
-      <SlideUpDownRgaa
-        :accordion-id="`collapse-horaires-${currentId}`"
-        aria-labelledby="accordion-horaires"
-        :active="isShow"
-        :duration="500"
+  <div class="form-group">
+    <div>
+      <button
+        id="accordion-horaires"
+        :aria-controls="`collapse-horaires-${cardId}`"
+        :aria-expanded="showAllHours ? 'true' : 'false'"
+        class="collapse-toggle vuejs-collapse-link tracking"
+        type="button"
+        @click.prevent="showAllHours = !showAllHours"
       >
-        <div class="schedule">
-          <ul class="timetable">
-            <li
-              v-for="(dayHoraires, keyDayHoraires) in horaireTraite"
-              class="timetable-row"
-              :key="keyDayHoraires"
-            >
-              <div class="day">{{ getDay(dayHoraires[0]) }}</div>
-              <div class="hours">
-                <span
-                  v-for="(hour, keyHour) in dayHoraires"
-                  class="hour"
-                  :key="keyHour"
-                >
-                  {{ getHoursM(hour) }} - {{ getHoursS(hour) }}
-                </span>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </SlideUpDownRgaa>
+        <p
+          class="status status--label"
+          :class="[
+            { 'status--open': isOpened },
+            { 'status--close': !isOpened },
+          ]"
+        >
+          {{ isOpened ? 'Ouvert ' : 'Fermé ' }}
+        </p>
+
+        <span
+          v-if="nextOpenedStatus.nextTimeMsg"
+          class="status status--after"
+        >
+          - {{ nextOpenedStatus.nextTimeMsg }}
+          <span class="time">{{ nextOpenedStatus.nextTime }}</span>
+        </span>
+
+        <i
+          class="icon"
+          :class="[{ 'icon-up': showAllHours }, { 'icon-down': !showAllHours }]"
+        >
+          <span class="sr-only">consulter les horaires</span>
+        </i>
+      </button>
     </div>
-  </template>
+
+    <SlideUpDownRgaa
+      :accordionId="`collapse-horaires-${cardId}`"
+      aria-labelledby="accordion-horaires"
+      :active="showAllHours"
+      :duration="500"
+    >
+      <div class="schedule">
+        <ul class="timetable">
+          <li
+            v-for="(day, idx) in formattedHours"
+            :key="idx"
+            class="timetable-row"
+          >
+            <div class="day">
+              {{ day.dayLabel }}
+            </div>
+            <div class="hours">
+              <span
+                v-for="(hour, hourKey) in day.hoursLabels"
+                :key="`${idx}-${hourKey}`"
+              >{{ hour }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </SlideUpDownRgaa>
+  </div>
 </template>
 
 <script>
-import {
-  ref,
-  watch,
-  onMounted,
-} from 'vue';
+import { ref, computed } from 'vue';
+
+import dayjs from 'dayjs';
+import 'dayjs/locale/fr';
+
+import isBetween from 'dayjs/plugin/isBetween';
+import isoWeek from 'dayjs/plugin/isoWeek';
 
 import SlideUpDownRgaa from '@/components/sharedComponents/plugins/SlideUpDownRgaa.vue';
 
+dayjs.extend(isBetween);
+dayjs.extend(isoWeek);
+
 export default {
-  name: 'time-accordion',
+  components: { SlideUpDownRgaa },
   props: {
     cardId: {
       type: Number,
       default: null,
     },
-    horaires: {
-      type: Array,
-      default: () => ([]),
-    },
-    tz: {
-      type: String,
-      default: '',
-    },
-    displayIcon: {
-      type: Boolean,
-      default: true,
-    },
-    formatData: {
+    openingHours: {
       type: Object,
       default: () => ({}),
     },
+    displayIcon: {
+      type: Boolean,
+      default: false,
+    },
+    tz: {
+      type: String,
+      default: 'Europe/Paris',
+    },
   },
-  components: { SlideUpDownRgaa },
   setup(props) {
-    const currentId = ref(props.cardId);
-    const currentHoraires = ref(props.horaires);
-    const currentTz = ref(props.tz);
-    const isShow = ref(false);
-    const horaireTraite = ref([]);
-    const open = ref(false);
-    const nextTime = ref(null);
-    const nextTimeMsg = ref('- Ouvre à');
-
-    const printTime = (value) => {
-      if (!value) return '';
-      const hh = value.substr(0, value.length - 2);
-      const mm = value.substr(-2);
-      return `${hh}h${mm}`;
+    const isoWeekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const todayValue = dayjs().tz(props.tz);
+    const currentDay = isoWeekdays[todayValue.day()];
+    const currentTime = {
+      hour: todayValue.get('h'),
+      min: todayValue.get('m'),
+      sec: todayValue.get('s'),
     };
-
-    const getDay = (value) => {
-      if (!value) return '';
-      const day = value.split('|')[0];
-      const daysTable = [
-        'Dimanche',
-        'Lundi',
-        'Mardi',
-        'Mercredi',
-        'Jeudi',
-        'Vendredi',
-        'Samedi',
-      ];
-      return daysTable[day];
+    const daysFrLabels = {
+      mon: 'Lundi',
+      tue: 'Mardi',
+      wed: 'Mercredi',
+      thu: 'Jeudi',
+      fri: 'Vendredi',
+      sat: 'Samedi',
+      sun: 'Dimanche',
     };
+    const todayHours = computed(() => props.openingHours[currentDay] ?? null);
 
-    const getHoursM = (value) => {
-      if (!value) return '';
-      const startHour = value.split('|')[1];
-      const hh = startHour.substr(0, startHour.length - 2);
-      const mm = startHour.substr(-2);
-      return `${hh}h${mm}`;
-    };
+    const showAllHours = ref(false);
 
-    const getHoursS = (value) => {
-      if (!value) return '';
-      const startHour = value.split('|')[2];
-      const hh = startHour.substr(0, startHour.length - 2);
-      const mm = startHour.substr(-2);
-      return `${hh}h${mm}`;
-    };
+    const formattedHours = computed(() => Object.entries(props.openingHours).reduce((formatted, [key, value]) => {
+         
+        formatted[key] = {
+          dayLabel: daysFrLabels[key],
+          hoursLabels: value.map(({ openingHour, closingHour }) => `${openingHour.replace(':', 'h').split(':')[0]} - ${closingHour.replace(':', 'h').split(':')[0]}`),
+        };
+        return formatted;
+      }, {}));
 
-    function getSchedule() {
-      horaireTraite.value = props.formatData.horaireTraite;
-      open.value = props.formatData.open;
-      nextTime.value = props.formatData.nextTime;
-      nextTimeMsg.value = props.formatData.nextTimeMsg;
+    function splitHoursAndMinutes(timeLabel) {
+      return {
+        hour: parseInt(timeLabel.split(':')[0] ?? 0, 10),
+        min: parseInt(timeLabel.split(':')[1] ?? 0, 10),
+      };
     }
 
-    onMounted(getSchedule);
+    function getOpeningAndClosingHours(timeObject) {
+      return {
+        opening: splitHoursAndMinutes(timeObject.openingHour),
+        closing: splitHoursAndMinutes(timeObject.closingHour),
+      };
+    }
 
-    watch(() => [props.tz, props.cardId], () => {
-      currentHoraires.value = props.horaires;
-      currentTz.value = props.tz;
-      currentId.value = props.cardId;
+    function fillTimeLabels(timeInteger) {
+      return timeInteger.toString().padStart(2, '0');
+    }
+
+    const isBefore = (time1, time2) => time1.hour < time2.hour || (time1.hour === time2.hour && time1.min < time2.min);
+    const isDuring = (time, opening, closing) => (
+      (
+        time.hour > opening.hour
+        || (time.hour === opening.hour && time.min >= opening.min)
+      )
+      && (
+        time.hour < closing.hour
+        || (time.hour === closing.hour && time.min <= closing.min)
+      )
+    );
+
+    const isOpened = computed(() => {
+      if (todayHours.value) {
+        for (let i = 0; i < todayHours.value.length; i++) {
+          const { opening, closing } = getOpeningAndClosingHours(todayHours.value[i]);
+
+          if (isDuring(currentTime, opening, closing)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    });
+
+    const nextDay = computed(() => {
+      for (let dayOftheWeekNbr = todayValue.day() + 1; dayOftheWeekNbr < 13; dayOftheWeekNbr++) {
+        const nextPossibleDay = dayOftheWeekNbr % 7;
+        const dayOftheWeekName = isoWeekdays[nextPossibleDay];
+        if (
+          dayOftheWeekName
+          && props.openingHours[dayOftheWeekName]
+        ) {
+          return dayOftheWeekName;
+        }
+      }
+      return null;
+    });
+
+    const nextOpenedStatus = computed(() => {
+      if (todayHours.value) {
+        for (let i = 0; i < todayHours.value.length; i++) {
+          const { opening, closing } = getOpeningAndClosingHours(todayHours.value[i]);
+
+          if (isBefore(currentTime, opening)) {
+            return {
+              nextTimeMsg: 'Ouvre à ',
+              nextTime: `${opening.hour}h${fillTimeLabels(opening.min)}`,
+            };
+          }
+
+          if (isDuring(currentTime, opening, closing)) {
+            return {
+              nextTimeMsg: 'Ferme à ',
+              nextTime: `${closing.hour}h${fillTimeLabels(closing.min)}`,
+            };
+          }
+        }
+      }
+
+      if (
+        nextDay.value
+        && props.openingHours[nextDay.value]
+      ) {
+        const nextDayContent = props.openingHours[nextDay.value];
+        return {
+          nextTimeMsg: `Ouvre ${daysFrLabels[nextDay.value]} à `,
+          nextTime: nextDayContent[0].openingHour.replace(':', 'h').split(':')[0],
+        };
+      }
+
+      return {
+        nextTimeMsg: '',
+        nextTime: '',
+      };
     });
 
     return {
-      currentId,
-      currentHoraires,
-      currentTz,
-      isShow,
-      horaireTraite,
-      open,
-      nextTime,
-      nextTimeMsg,
-      printTime,
-      getDay,
-      getHoursS,
-      getHoursM,
-      getSchedule,
+      showAllHours,
+      formattedHours,
+      isOpened,
+      nextOpenedStatus,
+      nextDay,
     };
   },
 };

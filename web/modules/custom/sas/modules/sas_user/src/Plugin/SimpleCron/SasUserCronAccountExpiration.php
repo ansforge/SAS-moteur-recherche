@@ -15,9 +15,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class SasUserCronAccountExpiration extends SimpleCronPluginBase {
 
-  const SAS_USER_EXPIRATION_FIRST_SUBJECT_MAIL = "Attention : Désactivation de votre compte SAS";
+  public const string SAS_USER_EXPIRATION_FIRST_SUBJECT_MAIL = "Attention : Désactivation de votre compte SAS";
 
-  const SAS_USER_EXPIRATION_FIRST_MESSAGE_MAIL = "
+  public const string SAS_USER_EXPIRATION_FIRST_MESSAGE_MAIL = "
           <p>Bonjour,<br />
           <br />
           Pour votre information, votre compte n'a pas été utilisé depuis 8 mois.<br />
@@ -31,9 +31,9 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
           L'équipe SAS</p>
           ";
 
-  const SAS_USER_EXPIRATION_SECOND_SUBJECT_MAIL = "Attention : Désactivation de votre compte SAS dans une semaine";
+  public const string SAS_USER_EXPIRATION_SECOND_SUBJECT_MAIL = "Attention : Désactivation de votre compte SAS dans une semaine";
 
-  const SAS_USER_EXPIRATION_SECOND_MESSAGE_MAIL = "
+  public const string SAS_USER_EXPIRATION_SECOND_MESSAGE_MAIL = "
           <p>Bonjour,<br />
           <br />
           Pour votre information, votre compte n'a pas été utilisé depuis 9 mois.<br />
@@ -47,9 +47,9 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
           L'équipe SAS</p>
           ";
 
-  const SAS_USER_EXPIRATION_THIRD_SUBJECT_MAIL = "Attention : Suppression de votre compte SAS";
+  public const string SAS_USER_EXPIRATION_THIRD_SUBJECT_MAIL = "Attention : Suppression de votre compte SAS";
 
-  const SAS_USER_EXPIRATION_THIRD_MESSAGE_MAIL = "
+  public const string SAS_USER_EXPIRATION_THIRD_MESSAGE_MAIL = "
           <p>Bonjour,<br />
           <br />
           Pour votre information, votre compte n'a pas été utilisé depuis plus de 9 mois.<br />
@@ -138,26 +138,28 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
    *  - mail : account e-mail.
    */
   public function getSasAccountsToDisable($start, $end, $step) {
-    // Get users to send mail.
+
+    $query = $this->entityTypeManager->getStorage('user')
+      ->getQuery()->accessCheck()
+      ->condition('roles', 'sas_%', 'LIKE');
+
     switch ($step) {
-      case 'second':
-        $compteur_inactivite = 1;
-        break;
 
       case 'third':
-        $compteur_inactivite = 2;
+        $and_group = $query->andConditionGroup()
+          ->condition('login', 0, '>')
+          ->condition('login', $end, '<=');
+
+        $query->condition($and_group);
         break;
 
       default:
-        $compteur_inactivite = 0;
+        $query->condition('login', [$start, $end], 'BETWEEN');
         break;
     }
-    $results = $this->entityTypeManager->getStorage('user')
-      ->getQuery()->accessCheck()
-      ->condition('login', [$start, $end], 'BETWEEN')
-      ->condition('roles', 'sas_%', 'LIKE')
-      ->condition('field_sas_compteur_inactivite', $compteur_inactivite)
-      ->execute();
+
+    $results = $query->execute();
+
     return !empty($results) ? $this->entityTypeManager->getStorage('user')->loadMultiple($results) : [];
   }
 
@@ -182,6 +184,7 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
     foreach ($users as $user) {
       /** @var \Drupal\user\UserInterface $user */
       $to = $user->getEmail();
+
       if ($step === 'first') {
         // @todo These 3 x 4 lines could be factorized.
         $cfg_first_mail = $config_deactivation['first_mail'];
@@ -191,6 +194,7 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
         $user->set('field_sas_compteur_inactivite', 1);
         $user->save();
       }
+
       if ($step === 'second') {
         $cfg_second_mail = $config_deactivation['second_mail'];
         $subject = empty($cfg_second_mail['mail_subject']) ? self::SAS_USER_EXPIRATION_SECOND_SUBJECT_MAIL : $cfg_second_mail['mail_subject'];
@@ -199,20 +203,20 @@ class SasUserCronAccountExpiration extends SimpleCronPluginBase {
         $user->set('field_sas_compteur_inactivite', 2);
         $user->save();
       }
+
       if ($step === 'third') {
         $cfg_third_mail = $config_deactivation['third_mail'];
         $subject = empty($cfg_third_mail['mail_subject']) ? self::SAS_USER_EXPIRATION_THIRD_SUBJECT_MAIL : $cfg_third_mail['mail_subject'];
         $body = empty($cfg_third_mail['mail_content']['value']) ? self::SAS_USER_EXPIRATION_THIRD_MESSAGE_MAIL : $cfg_third_mail['mail_content']['value'];
         $body_format = empty($cfg_third_mail['mail_content']['format']) ? $body_format : $cfg_third_mail['mail_content']['format'];
 
-        if ($user->get('field_sas_compteur_inactivite')->value == 2) {
-          foreach ($user->getRoles() as $user_role) {
-            // Remove sas roles for this user.
-            if (str_starts_with($user_role, 'sas_')) {
-              $user->removeRole($user_role);
-            }
+        foreach ($user->getRoles() as $user_role) {
+          // Remove sas roles for this user.
+          if (str_starts_with($user_role, 'sas_')) {
+            $user->removeRole($user_role);
           }
         }
+
         $user->save();
       }
       // Mail parameters.

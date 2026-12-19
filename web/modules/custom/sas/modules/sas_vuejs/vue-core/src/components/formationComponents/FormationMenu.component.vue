@@ -1,14 +1,23 @@
 <template>
   <div class="formation-article-nav">
-    <input type="checkbox" id="nav-toggle-xs" aria-expanded="false" />
-    <label for="nav-toggle-xs">Choisissez une thématique <i class="icon-up" aria-hidden="true" /></label>
+    <input
+      id="nav-toggle-xs"
+      type="checkbox"
+      aria-expanded="false"
+    >
+    <label for="nav-toggle-xs">Choisissez une thématique <i
+      class="icon-up"
+      aria-hidden="true"
+    /></label>
     <div class="accordion-wrapper">
       <Accordion
         v-for="(item) in currentMenuItems"
-        :defaultState="item.key === currentSelected.currentTheme"
         :key="item.key"
+        :defaultState="item.key === currentSelected.currentTheme"
       >
-        <template #title><span>{{ item.title }}</span></template>
+        <template #title>
+          <span>{{ item.title }}</span>
+        </template>
         <template #content>
           <ul v-if="item.below && item.below.length > 0">
             <li
@@ -37,6 +46,7 @@ import { computed } from 'vue';
 import Accordion from '@/components/sharedComponents/Accordion.component.vue';
 
 export default {
+  components: { Accordion },
   props: {
     menuItems: {
       type: Array,
@@ -47,7 +57,6 @@ export default {
       default: () => ({}),
     },
   },
-  components: { Accordion },
   setup(props) {
     const currentMenuItems = computed(() => {
       const roleData = props.menuItems.filter((menuItems) => menuItems.key === props.currentSelected.currentRole);

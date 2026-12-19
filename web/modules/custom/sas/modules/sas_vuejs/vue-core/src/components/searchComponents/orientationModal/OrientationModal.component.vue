@@ -2,7 +2,7 @@
   <ModalWrapper
     v-if="openModal"
     :title="modalTitle"
-    modal-class="modal-modif-dispo"
+    modalClass="modal-modif-dispo"
     @on-close-modal="$emit('close')"
   >
     <Spinner v-if="isLoading">
@@ -10,8 +10,8 @@
     </Spinner>
 
     <component
-      v-else
       :is="componentName"
+      v-else
       v-bind="componentProps"
       @registration-updated="registrationUpdated"
       @confirmation-save="confirmationSave"
@@ -33,8 +33,12 @@ import RegistrationTab from '@/components/searchComponents/orientationModal/orie
 import ConfirmationTab from '@/components/searchComponents/orientationModal/orientationTab/ConfirmationTab.component.vue';
 import NotificationTab from '@/components/searchComponents/orientationModal/orientationTab/NotificationTab.component.vue';
 
-import { useSearchData, useUserData, useCardCollection } from '@/stores';
+import { useUserData, useCardCollection } from '@/stores';
 import { useOrientation, useSearchHelper } from '@/composables';
+
+import { SLOT_TYPES } from '@/const';
+
+import { epurate } from '@/helpers';
 
 dayjs.extend(timezone);
 
@@ -86,7 +90,6 @@ export default {
      */
     const collection = collectionStore.getCollection(collectionId, { shallowReactivity: false });
 
-    const searchDataStore = useSearchData();
     const userDataStore = useUserData();
 
     const { getDetailsPageUrl } = useSearchHelper();
@@ -103,9 +106,39 @@ export default {
     const response = ref({});
     const componentProps = ref(createProps());
 
-    const registrationUpdated = (date) => {
+    const registrationUpdated = ({ surnumeraireDate = null, rdvTime = null }) => {
       componentName.value = ConfirmationTab.name;
-      componentProps.value = createProps(date || props.calendarSlotData.real_date);
+      componentProps.value = createProps(surnumeraireDate || props.calendarSlotData.real_date);
+
+      if (rdvTime) {
+        componentProps.value.rdvTime = rdvTime;
+      }
+    };
+
+    /**
+     * SAS-1944 :
+     *  - OSNP && classic => 1
+     *  - OSNP && surnuméraire => 2
+     *  - IOA => 3
+     *
+     * @param {Object} user
+     * @param {SLOT_TYPES[keyof typeof SLOT_TYPES]} slotType
+     */
+    const computeOrientationType = (user, slotType) => {
+      if (user.isRegulateurOSNP) {
+        if (
+          slotType === SLOT_TYPES.CRENEAUX
+          || slotType === SLOT_TYPES.PLAGE
+        ) {
+          return 1;
+        } else {
+          return 2;
+        }
+      } else if (user.isRegulateurIOA) {
+        return 3;
+      }
+
+      return 0;
     };
 
     function getOrientationPayload() {
@@ -113,21 +146,6 @@ export default {
       const { type, cardData } = props;
       const slotData = props.calendarSlotData;
       const slotDate = componentProps.value.date;
-
-      // SAS-1944 : OSNP && classic => 1, OSNP && surnuméraire => 2, IOA => 3
-      let orientationType = null;
-      if (user.isRegulateurOSNP) {
-        if (
-          type === 'creneaux'
-          || type === 'plage'
-        ) {
-          orientationType = 1;
-        } else {
-          orientationType = 2;
-        }
-      } else if (user.isRegulateurIOA) {
-        orientationType = 3;
-      }
 
       payload.value = {
         regulator: {
@@ -140,61 +158,46 @@ export default {
           county_number: user.countyNumber || '',
         },
         orientation_date: formatDateTime(),
-        orientation_type: orientationType,
+        orientation_timezone: dayjs.tz.guess(),
+        orientation_type: computeOrientationType(user, type),
         orientation_status: 0,
-        slot_date: formatDateTime(slotDate),
-        slot: type === 'surnumeraire' ? null : { id: slotData.id },
+        slot_date: formatDateTime(slotDate, componentProps.value.rdvTime),
+        slot: type === SLOT_TYPES.SURNUMERAIRE ? null : { id: slotData.id },
         slot_modality: slotData.modalities || [],
+        orientation_time: componentProps.value.rdvTime,
       };
-
-      payload.value['orientation_timezone'] = dayjs.tz.guess();
 
       if (slotData.timezone) {
         payload.value['slot_timezone'] = slotData.timezone;
       }
 
-      // recipient : CPTS & overbooking specific case
-      if (type === 'surnumeraire' && cardData.ss_sas_cpts_finess) {
-        payload.value.recipient = {
-          type: 2,
-          structure_finess: cardData.ss_sas_cpts_finess,
-        };
-      } else {
-        // All other case :
-        payload.value.recipient = {
-          type: cardData.ss_field_identifiant_rpps || cardData.ss_field_personne_adeli_num ? 1 : 2,
-          effector_rpps: cardData.ss_field_identifiant_rpps || null,
-          effector_adeli: cardData.ss_field_personne_adeli_num || null,
-          // eslint-disable-next-line no-nested-ternary
-          structure_finess: cardData.ss_field_identifiant_finess
-            ? cardData.ss_field_identifiant_finess
-            : (cardData.ss_field_identifiant_str_finess
-              ? cardData.ss_field_identifiant_str_finess
-              : null),
-          effector_speciality: cardData.tm_X3b_und_spec_tags ? cardData.tm_X3b_und_spec_tags[0] : null,
-          effector_territory: (user.territoryApiId || []).map((id) => ({ id: parseInt(id, 10) })),
-        };
-      }
-
-      // Then add common keys/values for recipient's payload
-      payload.value.recipient.name = cardData.tm_X3b_und_title[0];
-      payload.value.recipient.address = cardData.ss_field_address || null;
-      payload.value.recipient.structure_siret = cardData.ss_field_identif_siret || null;
-      payload.value.recipient.county = cardData.tm_X3b_und_field_department && cardData.tm_X3b_und_field_department.length ? cardData.tm_X3b_und_field_department[0] : '';
-      payload.value.recipient.county_number = cardData.ss_field_department_code;
-      payload.value.recipient.structure_type = cardData.tm_X3b_und_establishment_type_names && cardData.tm_X3b_und_establishment_type_names[0]
-        ? cardData.tm_X3b_und_establishment_type_names[0]
-        : '';
-      payload.value.recipient.effector_is_sas = cardData.isSasApi;
+      payload.value.recipient = epurate({
+        address: cardData.ss_field_address,
+        county: cardData.tm_X3b_und_field_department?.[0],
+        county_number: cardData.ss_field_department_code,
+        effector_rpps: cardData.ss_field_identifiant_rpps,
+        effector_adeli: cardData.ss_field_personne_adeli_num,
+        effector_is_sas: cardData.isSasApi,
+        effector_speciality: cardData.tm_X3b_und_field_specialite_name?.[0],
+        effector_territory: cardData.sasTerritories.map((id) => ({ id })),
+        name: cardData.tm_X3b_und_title[0],
+        structure_finess: cardData.ss_field_identifiant_finess ?? cardData.ss_field_identifiant_str_finess ?? cardData.ss_sas_cpts_finess,
+        structure_siret: cardData.ss_field_identif_siret,
+        structure_type: cardData.tm_X3b_und_establishment_type_names?.[0],
+        type: (type === SLOT_TYPES.SURNUMERAIRE && cardData.ss_sas_cpts_finess) ? 2 : 1,
+      });
     }
 
     async function confirmationSave(date) {
-      // temporaire le temps d'avoir la vraie requete
       isLoading.value = true;
-      componentName.value = NotificationTab.name;
+
       getOrientationPayload();
       response.value = await setOrientationRegistration(payload.value);
+
+      const { rdvTime } = componentProps.value;
+      componentName.value = NotificationTab.name;
       componentProps.value = createProps(date, false, response.value.notification);
+      componentProps.value.rdvTime = rdvTime ?? {};
 
       isLoading.value = false;
     }
@@ -205,62 +208,44 @@ export default {
     };
 
     const notificationConfirmed = () => {
-      if (componentProps.value.type !== 'surnumeraire') {
-        refreshSlots();
+      if (componentProps.value.type !== SLOT_TYPES.SURNUMERAIRE) {
+        refreshSingleSlotWithinCollection({
+          cardId: props.cardData.its_nid.toString(),
+          updatedSlot: response.value?.currentData?.slot,
+        });
       }
 
       emit('close');
     };
 
-    // update slots list after orientation feature
-
-    const isFilteredSearch = computed(() => searchDataStore.isFiltered);
-
     /**
-     * Refresh slot without call sas-api again
+     * Locally refresh a single slot assigned to a card within a collection
+     *
+     * @param {{ cardId: string, updatedSlot: import('@/types').Slot }}
      */
-    function refreshSlots() {
-      const newSlotData = {
-        data: response.value.currentData,
-        slotGuid: componentProps.value.calendarSlotData.slotGuid,
-        doctorId: props.cardData.its_nid,
-        status: response.value.notification.status,
-      };
-      searchDataStore.setNewAllResultsWithSlots(newSlotData, isFilteredSearch.value);
-      refreshAgnosticCollectionWithSingleSlot({
-        doctorNid: props.cardData.its_nid,
-        slotToUpdate: response.value?.currentData?.slot,
-      });
-    }
-
-    function refreshAgnosticCollectionWithSingleSlot({ doctorNid, slotToUpdate }) {
+    function refreshSingleSlotWithinCollection({ cardId, updatedSlot }) {
       /** @type {import('@/types').Card} */
-      const doctorWithSlotToUpdate = collection.value?.get(doctorNid);
+      const cardWithSlotToUpdate = collection.value?.get(cardId);
 
-      if (!doctorWithSlotToUpdate || !slotToUpdate) {
+      if (!cardWithSlotToUpdate || !updatedSlot) {
         return;
       }
 
-      for (const day in doctorWithSlotToUpdate.slotList) {
-        if (doctorWithSlotToUpdate.slotList[day].length === 0) {
-          continue;
-        }
-
-        const targetedSlotIndex = doctorWithSlotToUpdate.slotList[day].findIndex((slot) => slot.id === slotToUpdate.id);
+      for (const day in cardWithSlotToUpdate.slotList) {
+        if (!Object.hasOwn(cardWithSlotToUpdate.slotList, day)) continue;
+        const targetedSlotIndex = cardWithSlotToUpdate.slotList[day].findIndex((slot) => slot.id === updatedSlot.id);
         if (targetedSlotIndex === -1) {
           continue;
         }
 
-        const targetedSlot = doctorWithSlotToUpdate.slotList[day][targetedSlotIndex];
-        const isSlot = targetedSlot.max_patients === -1;
-        const fullTimeSlot = targetedSlot.max_patients !== -1 && targetedSlot.max_patients <= slotToUpdate.orientation_count;
+        const targetedSlot = cardWithSlotToUpdate.slotList[day][targetedSlotIndex];
+        const isSingleSlot = targetedSlot.max_patients === -1;
+        const slotIsFullNow = targetedSlot.max_patients !== -1 && targetedSlot.max_patients <= updatedSlot.orientation_count;
 
-        if (isSlot
-          || fullTimeSlot
-          ) {
-            doctorWithSlotToUpdate.slotList[day].splice(targetedSlotIndex, 1);
+        if (isSingleSlot || slotIsFullNow) {
+            cardWithSlotToUpdate.slotList[day].splice(targetedSlotIndex, 1);
         } else {
-          doctorWithSlotToUpdate.slotList[day][targetedSlotIndex].orientation_count = slotToUpdate.orientation_count;
+          cardWithSlotToUpdate.slotList[day][targetedSlotIndex].orientation_count = updatedSlot.orientation_count;
         }
         return;
       }
@@ -279,20 +264,14 @@ export default {
     }
 
     function createProps(date = dayjs(), update = false, notificationContent = {}) {
-      const isCPTS = props.cardData.its_sas_participation_via === 2;
-
       const summary = computed(() => {
         const infos = [{
           label: fetchRecipientType('tm_X3b_und_field_profession_name') || fetchRecipientType('tm_X3b_und_establishment_type_names'),
-          phone: props.cardData.final_phone_number || '',
+          phone: props.cardData.finalPhoneNumber || '',
         }];
 
-        if (isCPTS) {
-          infos.push({
-            label: props.cardData.ss_sas_cpts_label,
-            // Temporary: cf. SAS-7743
-            // phone: props.cardData.sm_sas_cpts_phone?.[0],
-          });
+        if (props.cardData.isCPTS) {
+          infos.push(props.cardData.cptsInfos);
         }
 
         return {

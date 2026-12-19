@@ -2,10 +2,12 @@
   <div>
     <div
       v-if="header"
+      :id="listId"
       class="autocomplete-title"
       :aria-label="header"
-      :id="listId"
-    >{{ header }}</div>
+    >
+      {{ header }}
+    </div>
     <ul
       :id="`${listId}-listbox`"
       class="autocomplete-items"
@@ -14,11 +16,14 @@
     >
       <li
         v-for="item in items"
-        :class="itemClass"
         :key="item"
+        :class="itemClass"
         role="option"
       >
-        <i v-if="iconClass" :class="iconClass" />
+        <i
+          v-if="iconClass"
+          :class="iconClass"
+        />
         <a
           href="#"
           @mousedown="clickedOnListItem(item)"

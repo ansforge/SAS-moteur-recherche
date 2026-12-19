@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityPublishedTrait;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\Core\Logger\LoggerChannelTrait;
 
 /**
  * Defines the Sas structure settings entity.
@@ -58,6 +59,7 @@ class SasStructureSettings extends ContentEntityBase {
 
   use EntityChangedTrait;
   use EntityPublishedTrait;
+  use LoggerChannelTrait;
 
   /**
    * {@inheritdoc}
@@ -87,7 +89,7 @@ class SasStructureSettings extends ContentEntityBase {
       ->setLabel(t('ID Type'))
       ->setDescription(t("ID type (FINESS, SIRET)"))
       ->setSettings([
-        'max_length' => 50,
+        'max_length' => 25,
       ])
       ->setDisplayOptions('view', [
         'weight' => 2,

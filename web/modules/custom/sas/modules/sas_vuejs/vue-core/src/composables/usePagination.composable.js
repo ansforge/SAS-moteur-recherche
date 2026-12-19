@@ -10,7 +10,6 @@ import {
  * @param {object} _
  * @param {import('vue').Ref<number> | import('vue').ComputedRef<number>} _.numberOfLots - It must be a ref as the mutation of this variable isn't managed inside this composable
  */
-// eslint-disable-next-line import/prefer-default-export
 export function usePagination({
   numberOfLots,
 }) {

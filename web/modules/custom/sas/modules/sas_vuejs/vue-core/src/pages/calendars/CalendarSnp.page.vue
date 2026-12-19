@@ -1,11 +1,17 @@
 <template>
   <template v-if="!loading">
-    <div v-if="slots.isTodayExists()" class="tag-with-chip">
+    <div
+      v-if="slots.isTodayExists()"
+      class="tag-with-chip"
+    >
       <span class="chip chip-blue" />
       Aujourd'hui
     </div>
 
-    <div v-if="slots.isAfterTodayExists()" class="tag-with-chip">
+    <div
+      v-if="slots.isAfterTodayExists()"
+      class="tag-with-chip"
+    >
       <span class="chip" />
       {{ popinSnpSettingsData.group1.nom_snp }}
     </div>
@@ -27,28 +33,36 @@
       </ul>
     </div>
 
-    <div v-if="showLocalTimeZoneLabel" class="info-local-hour" title="Tous les créneaux sont affichés dans le fuseau horaire local" tabindex="0">
-      <i class="icon-information-circle-solid mr-5" aria-hidden="true" />
+    <div
+      v-if="showLocalTimeZoneLabel"
+      class="info-local-hour"
+      title="Tous les créneaux sont affichés dans le fuseau horaire local"
+      tabindex="0"
+    >
+      <i
+        class="icon-information-circle-solid mr-5"
+        aria-hidden="true"
+      />
       <span>Tous les créneaux sont affichés dans le fuseau horaire local</span>
     </div>
   </template>
 
   <div class="wrapper-pagination">
     <Pagination
-      :start="start"
-      :end="end"
+      :start
+      :end
       withDay
       :hidePrevious="hidePrevious()"
+      :controls="source !== 'dashboard'"
       @next="triggerNextThreeDays"
       @previous="triggerPreviousThreeDays"
-      :controls="source !== 'dashboard'"
     />
   </div>
 
   <NavigableCalendar
     currentPage="deepPage"
-    :slots="slots"
-    :loading="loading"
+    :slots
+    :loading
     :startDate="start"
     @open-modal-orientation="setOrientationData"
   />

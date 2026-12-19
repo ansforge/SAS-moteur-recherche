@@ -2,13 +2,12 @@
 
 namespace Drupal\sas_user_dashboard\Controller;
 
-use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManager;
 use Drupal\Core\Routing\CurrentRouteMatch;
 use Drupal\sas_snp\Enum\SnpConstant;
-use Drupal\sas_structure\Enum\StructureConstant;
 use Drupal\sas_structure\Service\CptsHelperInterface;
 use Drupal\sas_user_dashboard\Services\DashboardUserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -45,6 +44,11 @@ class SasUserDashboardGestionnaireDeStructure extends ControllerBase {
   protected CacheBackendInterface $cache;
 
   /**
+   * @var \Drupal\Core\Entity\EntityStorageInterface|\Drupal\user\UserStorageInterface|mixed|object
+   */
+  protected mixed $userStorage;
+
+  /**
    * Constructs a BookNodeIsRemovableAccessCheck object.
    *
    *   Book Manager Service.
@@ -54,7 +58,7 @@ class SasUserDashboardGestionnaireDeStructure extends ControllerBase {
     EntityTypeManager $entity,
     CurrentRouteMatch $currentRouteMatch,
     CptsHelperInterface $cptsHelper,
-    CacheBackendInterface $cache
+    CacheBackendInterface $cache,
   ) {
     $this->dashboard = $dashboard;
     $this->userStorage = $entity->getStorage('user');
@@ -97,13 +101,6 @@ class SasUserDashboardGestionnaireDeStructure extends ControllerBase {
       $results = $this->dashboard->sasDashboardUser($nodes, $user);
     }
 
-    // Get Sos Médecin Association and PFG.
-    $association_list = [];
-    if ($user->hasField(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)
-        && !$user->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->isEmpty()) {
-      $siret_list = array_column($user->get(StructureConstant::SOS_MEDECIN_USER_FIELD_NAME)->getValue(), 'value');
-      $association_list = $this->dashboard->getSosMedecinAssociations($siret_list, $user);
-    }
     // Get the CPTS list for a Manager.
     $cache_key = sprintf('sas:cpts_list_dashboard:%d', $user->id());
     $cpts_list = $this->cptsHelper->getCptsListForUser($user);
@@ -125,7 +122,6 @@ class SasUserDashboardGestionnaireDeStructure extends ControllerBase {
       '#general_info' => $general_info ?? '',
       '#paragraph' => $paragraph ?? '',
       '#results' => $results,
-      '#sos_medecin_assos' => $association_list,
       '#cpts_list' => $cpts_list,
     ];
 

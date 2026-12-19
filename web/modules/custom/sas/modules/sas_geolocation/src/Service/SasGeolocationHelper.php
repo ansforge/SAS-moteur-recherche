@@ -28,7 +28,7 @@ class SasGeolocationHelper implements SasGeolocationHelperInterface {
    *   SAS API client plugin api manager.
    */
   public function __construct(
-    ClientEndpointPluginManager $api_manager
+    ClientEndpointPluginManager $api_manager,
   ) {
     $this->apiManager = $api_manager;
   }

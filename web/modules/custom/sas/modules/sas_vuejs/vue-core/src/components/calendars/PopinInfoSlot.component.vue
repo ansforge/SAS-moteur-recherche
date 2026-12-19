@@ -1,13 +1,29 @@
 <template>
-  <button type="button" @click="open = true">
-    <i class="sas-icon sas-icon-information" aria-hidden="true" />
+  <button
+    type="button"
+    @click="open = true"
+  >
+    <i
+      class="sas-icon sas-icon-information"
+      aria-hidden="true"
+    />
     <span class="sr-only">Information sur la plage SNP</span>
   </button>
-  <ModalWrapper v-if="open" @on-close-modal="open = false" title="Information sur la plage disponible" modal-class="modal-info-slot">
-    <p class="desc">Pour cette plage, vous proposez :</p>
+  <ModalWrapper
+    v-if="open"
+    title="Information sur la plage disponible"
+    modalClass="modal-info-slot"
+    @on-close-modal="open = false"
+  >
+    <p class="desc">
+      Pour cette plage, vous proposez :
+    </p>
     <ul class="resetul list-time-slots-snp">
-      <li v-for="modality in modalities" :key="modality">
-        {{getTraduction(modality)}}
+      <li
+        v-for="modality in modalities"
+        :key="modality"
+      >
+        {{ getTraduction(modality) }}
       </li>
     </ul>
     <p>Vous pouvez modifier vos modalités de consultation en utilisant le pictogramme crayon.</p>
